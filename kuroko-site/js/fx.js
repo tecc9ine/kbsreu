@@ -1,7 +1,7 @@
 /* KnB SR — визуальные эффекты. Не трогает данные и логику приложения. */
 (()=>{'use strict';
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,FINE=matchMedia('(hover:hover) and (pointer:fine)').matches,root=document.documentElement;
-const TEAM={seirin:'#2fd0ff',kaijo:'#ffc23a',shutoku:'#38e0a0',too:'#4a6bff',yosen:'#b36bff',rakuzan:'#ff4458'};
+const TEAM={seirin:'#7fdcff',kaijo:'#f4c66b',shutoku:'#5fe0b0',too:'#6f86ff',yosen:'#c79bff',rakuzan:'#ff6b80'};
 /* прогресс чтения */
 const bar=document.createElement('div');bar.id='prog';bar.setAttribute('aria-hidden','true');document.body.appendChild(bar);
 let sy=0,tick=false;
@@ -9,11 +9,13 @@ const onScroll=()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{tick=fal
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
 /* появление блоков каскадом */
 const io='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px',threshold:.05}):null;
-const SEL='.hero>*,.quick,.page-title,.grid>*,.news-grid>*,.codes>*,.stats>*,.two>*,.cmp-head>*,.cmp-row,#gv>.box,#cv>.box,.char-head,.article,.authbox,.pwrap,.empty';
+const SEL='.quick,.team-t,.section-top,.scale-note,.radar-box,.chips,.bar,.page-title,.grid>*,.news-grid>*,.codes>*,.stats>*,.two>*,.cmp-head>*,.cmp-row,#gv>.box,#cv>.box,.char-head,.article,.authbox,.pwrap,.empty';
 let busy=false;
+/* счётчики: только для реальных чисел из data-count */
+function count(){document.querySelectorAll('[data-count]:not([data-c])').forEach(el=>{el.dataset.c=1;const n=+el.dataset.count;if(RM||!n)return;const t0=performance.now(),d=900;const f=now=>{const p=Math.min(1,(now-t0)/d);el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};el.textContent='0';requestAnimationFrame(f)})}
 function scan(){busy=false;
- document.querySelectorAll('#app .card:not([data-t])').forEach(c=>{c.dataset.t=1;const m=c.querySelector('.meta'),k=m&&m.textContent.split('·')[0].trim().toLowerCase();if(TEAM[k])c.style.setProperty('--tc',TEAM[k])});
- if(RM||!io)return;
+ document.querySelectorAll('#app .card:not([data-t])').forEach(c=>{c.dataset.t=1;if(c.style.getPropertyValue('--tc'))return;const m=c.querySelector('.meta'),k=m&&m.textContent.split('·')[0].trim().toLowerCase();if(TEAM[k])c.style.setProperty('--tc',TEAM[k])});
+ count();if(RM||!io)return;
  const seen=new Map();
  document.querySelectorAll('#app').forEach(a=>a.querySelectorAll(SEL).forEach(el=>{if(el.dataset.r)return;el.dataset.r=1;const p=el.parentElement,i=seen.get(p)||0;seen.set(p,i+1);el.style.setProperty('--i',Math.min(i,10));el.classList.add('rv');io.observe(el)}))}
 const app=document.getElementById('app');
