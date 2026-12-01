@@ -80,7 +80,7 @@ function tierList(){const key=st.tierAttr,a=ATTRS.find(x=>x.k===key)||ATTRS[0],c
  $('#tier-list').innerHTML=chars.map((c,i)=>{const v=c.attrs&&c.attrs[key],top=v!=null&&i<3?` top top-${i+1}`:'';return`<li class="tier-item${top}"><a class="tier-row" href="#/char/${esc(c.id)}" style="--tc:${TC[c.team]||'var(--accent)'}"><span class="tier-place"><b>${String(i+1).padStart(2,'0')}</b>${v!=null&&i<3?`<small>TOP ${i+1}</small>`:''}</span><span class="tier-person">${pic(c)}<span class="tier-name"><b>${esc(c.name)}</b><small>${esc(c.team)}${c.pos?' · '+esc(c.pos):''}</small></span></span><span class="tier-meter">${track(v,d,'track',c.name+' · '+a.name)}</span><span class="tier-value${v==null?' empty-value':''}">${vnum(v)}<small>${esc(a.name)}</small></span></a></li>`}).join('')}
 function grid(){const q=st.q.toLowerCase(),tm=D.settings.teams;document.querySelectorAll('[data-pos]').forEach(b=>b.classList.toggle('on',b.dataset.pos===st.pos));
  const a=D.characters.filter(c=>(!st.team||c.team===st.team)&&(!st.pos||c.pos===st.pos)&&c.name.toLowerCase().includes(q)).sort((x,y)=>(st.sort==='team'?tm.indexOf(x.team)-tm.indexOf(y.team):0)||x.name.localeCompare(y.name));
- $('#grid').innerHTML=a.map(c=>{const o=overList(c);return`<a class="card" href="#/char/${esc(c.id)}" style="--tc:${TC[c.team]||'var(--accent)'}">${o.length?`<span class="ob" title="${esc(t('overCount',{n:o.length}))}">${Math.max(...o.map(x=>c.attrs[x.k]))}</span>`:''}${pic(c)}<div class="cb"><h3>${esc(c.name)}</h3><p class="meta">${esc(c.team)}${c.pos?' · '+esc(c.pos):''}</p></div></a>`}).join('')||empty('search',t('noresults'))}
+ $('#grid').innerHTML=a.map(c=>{const o=overList(c);return`<a class="card" href="#/char/${esc(c.id)}" style="--tc:${TC[c.team]||'var(--accent)'}">${o.length?`<span class="ob" title="${esc(t('overCount',{n:o.length}))}">${Math.max(...o.map(x=>c.attrs[x.k]))}</span>`:''}${(v=>v==null?'':`<span class="ovr ${ovrTier(v)}" title="OVR"><b>${v}</b><small>OVR</small></span>`)(ovr(c))}${pic(c)}<div class="cb"><h3>${esc(c.name)}</h3><p class="meta">${esc(c.team)}${c.pos?' · '+esc(c.pos):''}</p></div></a>`}).join('')||empty('search',t('noresults'))}
 function gv(){const c=D.characters.find(x=>x.id===st.c),g=D.guides.find(x=>x.char===st.c);if(!c){$('#gv').innerHTML=empty('guides',t('choose'));return}
  const B=(k,v)=>L(v)?`<div class="box"><h4>${t(k)}</h4><p>${esc(L(v))}</p></div>`:'';
  $('#gv').innerHTML=`<div class="two"><a class="card" href="#/char/${esc(c.id)}">${pic(c)}<div class="cb"><h3>${esc(c.name)}</h3><p class="meta">${esc(c.team)}</p></div></a><div>`+((g&&(B('style',g.style)+B('str',g.strengths)+B('weak',g.weaknesses)+B('tips',g.tips)+B('extra',g.extra)+(/^https?:\/\//.test(g.youtube||'')?ext(g.youtube,t('yt'),'play'):'')))||empty('guides',t('noguide')))+'</div></div>'}
@@ -145,18 +145,21 @@ const favGrid=ids=>{const cs=ids.map(i=>D.characters.find(c=>c.id===i)).filter(B
 async function profilePage(name){const my=tok;$('#app').innerHTML=`<div class="loading"></div>`;
  try{const{data:p}=await sb.from('profiles').select('id,username,avatar_url,banner_url,created_at').ilike('username',name.replace(/_/g,'\\_')).maybeSingle();if(my!==tok)return;if(!p){$('#app').innerHTML=empty('user',t('noProfile'));return}
   const{data:f}=await sb.from('favorite_characters').select('character_id').eq('user_id',p.id).order('position');if(my!==tok)return;
-  $('#app').innerHTML=`<div class="pwrap glass"><div class="pbanner" style="${p.banner_url?`background-image:url('${esc(p.banner_url)}')`:''}"></div><div class="phead">${avatarEl(p)}<div><h1>${esc(p.username)}</h1><p class="meta" style="margin:0">${t('joined')}: ${fdate(p.created_at)}</p></div>${st.user&&st.user.id===p.id?`<a class="btn sm alt" href="#/account" style="margin-left:auto">${icon('user')}${t('edit')}</a>`:''}</div></div><h2 style="margin-bottom:12px">${t('favorites')}</h2>${favGrid((f||[]).map(x=>x.character_id))}`}
+  $('#app').innerHTML=`<div class="pwrap glass"><div class="pbanner" style="${esc(bannerCss(p.banner_url))}"></div><div class="phead">${avatarEl(p)}<div><h1>${esc(p.username)}</h1><p class="meta" style="margin:0">${t('joined')}: ${fdate(p.created_at)}</p></div>${st.user&&st.user.id===p.id?`<a class="btn sm alt" href="#/account" style="margin-left:auto">${icon('user')}${t('edit')}</a>`:''}</div></div><h2 style="margin-bottom:12px">${t('favorites')}</h2>${favGrid((f||[]).map(x=>x.character_id))}`}
  catch(e){if(my===tok)$('#app').innerHTML=empty('user',t('loadError'))}}
 async function accountPage(){if(!sb){$('#app').innerHTML=empty('user',t('nodb'));return}
  if(!st.user){$('#app').innerHTML=empty('user',t('needLogin')+` <a class="btn sm" href="#/login">${t('login')}</a>`);return}
  const my=tok;const{data:p}=await sb.from('profiles').select('*').eq('id',st.user.id).maybeSingle();const{data:f}=await sb.from('favorite_characters').select('character_id').eq('user_id',st.user.id).order('position');if(my!==tok)return;
  st.me=p;const cur=new Set((f||[]).map(x=>x.character_id).filter(id=>D.characters.some(c=>c.id===id))),order=[...cur],byId=id=>D.characters.find(c=>c.id===id);
- const up=(name,label)=>`<label class="pe-up">${icon('arrow')}<span>${label}</span><input class="vh" type="file" name="${name}" accept="image/png,image/jpeg,image/webp"></label>`;
+ const curAv=AVATARS.find(n=>p?.avatar_url===avatarSrc(n))||'',curBn=(p?.banner_url||'').startsWith('grad:')?p.banner_url.slice(5):'';
+ const kit=`<section class="pe-kit"><h3>${t('banner')}</h3><div class="pe-grads" role="radiogroup" aria-label="${esc(t('banner'))}">${Object.keys(BANNERS).map(k=>`<label class="pe-grad" style="background:${BANNERS[k]}" title="${k}"><input class="vh" type="radio" name="bn" value="${k}"${k===curBn?' checked':''} aria-label="${k}"></label>`).join('')}</div>
+  <h3>${t('avatar')}</h3><div class="pe-avs" role="radiogroup" aria-label="${esc(t('avatar'))}">${AVATARS.map(n=>`<label class="pe-avo"><input class="vh" type="radio" name="av" value="${n}"${n===curAv?' checked':''} aria-label="${n}"><img src="${avatarSrc(n)}" alt="" loading="lazy"></label>`).join('')}</div></section>`;
  $('#app').innerHTML=`${title('user',t('account'))}<form class="pe f" id="pf" novalidate>
- <section class="pe-hero"><div class="pe-banner" id="bprev"${p?.banner_url?` style="background-image:url('${esc(p.banner_url)}')"`:''}></div>${up('banner',t('banner')+' · 5 MB')}
-  <div class="pe-id"><label class="pe-av" title="${esc(t('avatar'))} · 2 MB"><span id="aprev">${avatarEl(p)}</span><span class="pe-avhint">${icon('arrow')}</span><input class="vh" type="file" name="avatar" accept="image/png,image/jpeg,image/webp" aria-label="${esc(t('avatar'))}"></label>
+ <section class="pe-hero"><div class="pe-banner" id="bprev" style="${esc(bannerCss(p?.banner_url))}"></div>
+  <div class="pe-id"><span class="pe-av"><span id="aprev">${avatarEl(p)}</span></span>
   <div class="pe-who"><label class="pe-field">${t('username')}<input name="username" value="${esc(p?.username||'')}" maxlength="20" autocapitalize="off" autocomplete="username"></label><small class="mu">3–20 · A–Z a–z 0–9 _</small></div>
   <div class="row pe-links"><a class="btn sm alt" href="#/u/${esc(p?.username||'')}">${icon('user')}${t('myProfile')}</a><button type="button" class="btn sm alt" id="lo">${t('logout')}</button></div></div></section>
+ ${kit}
  <section class="pe-fav"><div class="pe-fh"><h3>${t('favorites')}</h3><b class="pe-cnt" id="cnt"></b></div><p class="mu">${t('favHint')}</p>
   <div class="pe-lineup" id="lu" aria-live="polite"></div>
   <label class="search pe-search">${icon('search')}<input type="search" id="fq" placeholder="${esc(t('search'))}" autocomplete="off"></label>
@@ -168,16 +171,15 @@ async function accountPage(){if(!sb){$('#app').innerHTML=empty('user',t('nodb'))
   f2.querySelectorAll('.pe-c').forEach(l=>{const i=order.indexOf(l.querySelector('input').value);l.classList.toggle('on',i>-1);l.dataset.n=i>-1?i+1:''})};
  sync();
  f2.onchange=e=>{const x=e.target;if(x.name==='fav'){if(x.checked){if(order.length>=5){x.checked=false;toast(t('e_fav'));return}order.push(x.value)}else{const i=order.indexOf(x.value);if(i>-1)order.splice(i,1)}sync()}
-  else if(x.type==='file'&&x.files[0]){const u=URL.createObjectURL(x.files[0]);if(x.name==='avatar')$('#aprev').innerHTML=`<img class="avatar" src="${u}" alt="">`;else $('#bprev').style.backgroundImage=`url('${u}')`}};
+  else if(x.name==='av')$('#aprev').innerHTML=`<img class="avatar" src="${avatarSrc(x.value)}" alt="">`;else if(x.name==='bn')$('#bprev').setAttribute('style',bannerCss('grad:'+x.value))};
  lu.onclick=e=>{const b=e.target.closest('.pe-slot.on');if(!b)return;const x=box(b.dataset.id);if(x)x.checked=false;const i=order.indexOf(b.dataset.id);if(i>-1)order.splice(i,1);sync()};
  $('#fq').oninput=e=>{const q=e.target.value.trim().toLowerCase();f2.querySelectorAll('.pe-c').forEach(l=>l.hidden=!!q&&!l.dataset.q.includes(q))};
  $('#fq').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
  $('#lo').onclick=async()=>{await sb.auth.signOut();location.hash='#/'};
- f2.onsubmit=async e=>{e.preventDefault();const m=$('#msg'),b=f2.querySelector('.pe-save .btn');m.textContent='';const name=f2.username.value.trim(),av=f2.avatar.files[0],bn=f2.banner.files[0],sel=[...order];
+ f2.onsubmit=async e=>{e.preventDefault();const m=$('#msg'),b=f2.querySelector('.pe-save .btn');m.textContent='';const name=f2.username.value.trim(),av=f2.querySelector('[name=av]:checked'),bn=f2.querySelector('[name=bn]:checked'),sel=[...order];
   if(!/^[A-Za-z0-9_]{3,20}$/.test(name)){m.textContent=t('e_username');return}if(sel.length<1||sel.length>5){m.textContent=t('e_fav');return}
-  if(av&&!checkImg(av,2)){m.textContent=t('e_file',{n:2});return}if(bn&&!checkImg(bn,5)){m.textContent=t('e_file',{n:5});return}
   if(p?.banned){m.textContent=t('e_banned');return}
-  b.disabled=true;try{const u={id:st.user.id,username:name};if(av)u.avatar_url=await uploadImg('avatars',`${st.user.id}/avatar.${extOf(av)}`,av);if(bn)u.banner_url=await uploadImg('banners',`${st.user.id}/banner.${extOf(bn)}`,bn);
+  b.disabled=true;try{const u={id:st.user.id,username:name};if(av)u.avatar_url=avatarSrc(av.value);if(bn)u.banner_url='grad:'+bn.value;
    const r=await sb.from('profiles').upsert(u,{onConflict:'id'});if(r.error){if(r.error.code==='23505'){m.textContent=t('e_taken');return}throw r.error}
    const rm=[...cur].filter(x=>!sel.includes(x)),addc=sel.filter(x=>!cur.has(x)),keep=sel.filter(x=>cur.has(x));
    if(rm.length){const d=await sb.from('favorite_characters').delete().eq('user_id',st.user.id).in('character_id',rm);if(d.error)throw d.error}
