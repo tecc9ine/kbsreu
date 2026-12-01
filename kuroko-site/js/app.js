@@ -125,28 +125,44 @@ async function profilePage(name){const my=tok;$('#app').innerHTML=`<div class="l
   const{data:f}=await sb.from('favorite_characters').select('character_id').eq('user_id',p.id).order('position');if(my!==tok)return;
   $('#app').innerHTML=`<div class="pwrap glass"><div class="pbanner" style="${p.banner_url?`background-image:url('${esc(p.banner_url)}')`:''}"></div><div class="phead">${avatarEl(p)}<div><h1>${esc(p.username)}</h1><p class="meta" style="margin:0">${t('joined')}: ${fdate(p.created_at)}</p></div>${st.user&&st.user.id===p.id?`<a class="btn sm alt" href="#/account" style="margin-left:auto">${icon('user')}${t('edit')}</a>`:''}</div></div><h2 style="margin-bottom:12px">${t('favorites')}</h2>${favGrid((f||[]).map(x=>x.character_id))}`}
  catch(e){if(my===tok)$('#app').innerHTML=empty('user',t('loadError'))}}
+const TC={Seirin:'#2fd0ff',Kaijo:'#ffc23a',Shutoku:'#38e0a0',Too:'#4a6bff',Yosen:'#b36bff',Rakuzan:'#ff4458'};
 async function accountPage(){if(!sb){$('#app').innerHTML=empty('user',t('nodb'));return}
  if(!st.user){$('#app').innerHTML=empty('user',t('needLogin')+` <a class="btn sm" href="#/login">${t('login')}</a>`);return}
  const my=tok;const{data:p}=await sb.from('profiles').select('*').eq('id',st.user.id).maybeSingle();const{data:f}=await sb.from('favorite_characters').select('character_id').eq('user_id',st.user.id).order('position');if(my!==tok)return;
- st.me=p;const cur=new Set((f||[]).map(x=>x.character_id));
- $('#app').innerHTML=`${title('user',t('account'))}<form class="box f" id="pf" novalidate><div class="row">${avatarEl(p)}<a href="#/u/${esc(p?.username||'')}">${t('myProfile')}</a><button type="button" class="btn sm alt" id="lo" style="margin-left:auto">${t('logout')}</button></div>
- <label>${t('username')}<input name="username" value="${esc(p?.username||'')}" maxlength="20" autocapitalize="off"></label>
- <label>${t('avatar')} (PNG/JPG/WEBP, 2 MB)<input type="file" name="avatar" accept="image/png,image/jpeg,image/webp"></label><label>${t('banner')} (PNG/JPG/WEBP, 5 MB)<input type="file" name="banner" accept="image/png,image/jpeg,image/webp"></label>
- <div><h3>${t('favorites')} <span class="mu" id="cnt"></span></h3><p class="mu" style="margin:4px 0 8px">${t('favHint')}</p><div class="pick">${D.characters.map(c=>`<label><input type="checkbox" name="fav" value="${esc(c.id)}"${cur.has(c.id)?' checked':''}> ${esc(c.name)}</label>`).join('')}</div></div>
- <button class="btn">${t('saveChanges')}</button><p id="msg" class="err" role="alert"></p></form>`;
- const f2=$('#pf'),upd=()=>$('#cnt').textContent=`${f2.querySelectorAll('[name=fav]:checked').length}/5`;upd();
- f2.onchange=e=>{if(e.target.name==='fav'){if(f2.querySelectorAll('[name=fav]:checked').length>5){e.target.checked=false;toast(t('e_fav'))}upd()}};
+ st.me=p;const cur=new Set((f||[]).map(x=>x.character_id).filter(id=>D.characters.some(c=>c.id===id))),order=[...cur],byId=id=>D.characters.find(c=>c.id===id);
+ const up=(name,label)=>`<label class="pe-up">${icon('arrow')}<span>${label}</span><input class="vh" type="file" name="${name}" accept="image/png,image/jpeg,image/webp"></label>`;
+ $('#app').innerHTML=`${title('user',t('account'))}<form class="pe f" id="pf" novalidate>
+ <section class="pe-hero"><div class="pe-banner" id="bprev"${p?.banner_url?` style="background-image:url('${esc(p.banner_url)}')"`:''}></div>${up('banner',t('banner')+' · 5 MB')}
+  <div class="pe-id"><label class="pe-av" title="${esc(t('avatar'))} · 2 MB"><span id="aprev">${avatarEl(p)}</span><span class="pe-avhint">${icon('arrow')}</span><input class="vh" type="file" name="avatar" accept="image/png,image/jpeg,image/webp" aria-label="${esc(t('avatar'))}"></label>
+  <div class="pe-who"><label class="pe-field">${t('username')}<input name="username" value="${esc(p?.username||'')}" maxlength="20" autocapitalize="off" autocomplete="username"></label><small class="mu">3–20 · A–Z a–z 0–9 _</small></div>
+  <div class="row pe-links"><a class="btn sm alt" href="#/u/${esc(p?.username||'')}">${icon('user')}${t('myProfile')}</a><button type="button" class="btn sm alt" id="lo">${t('logout')}</button></div></div></section>
+ <section class="pe-fav"><div class="pe-fh"><h3>${t('favorites')}</h3><b class="pe-cnt" id="cnt"></b></div><p class="mu">${t('favHint')}</p>
+  <div class="pe-lineup" id="lu" aria-live="polite"></div>
+  <label class="search pe-search">${icon('search')}<input type="search" id="fq" placeholder="${esc(t('search'))}" autocomplete="off"></label>
+  <div class="pe-pick" id="pk">${D.characters.map(c=>`<label class="pe-c" data-q="${esc((c.name+' '+c.team).toLowerCase())}" style="--tc:${TC[c.team]||'var(--accent)'}"><input class="vh" type="checkbox" name="fav" value="${esc(c.id)}"${cur.has(c.id)?' checked':''}>${pic(c)}<span class="pe-cn"><b>${esc(c.name)}</b><small>${esc(c.team)}${c.pos?' · '+esc(c.pos):''}</small></span><i class="pe-ck" aria-hidden="true"></i></label>`).join('')}</div></section>
+ <div class="pe-save"><button class="btn">${t('saveChanges')}</button><p id="msg" class="err" role="alert"></p></div></form>`;
+ const f2=$('#pf'),cnt=$('#cnt'),lu=$('#lu'),box=id=>[...f2.querySelectorAll('[name=fav]')].find(x=>x.value===id);
+ const sync=()=>{cnt.textContent=order.length+'/5';cnt.classList.toggle('full',order.length===5);
+  lu.innerHTML=[0,1,2,3,4].map(n=>{const c=byId(order[n]);return c?`<button type="button" class="pe-slot on" data-id="${esc(c.id)}" style="--tc:${TC[c.team]||'var(--accent)'}" aria-label="${esc(c.name)}">${pic(c)}<span>${esc(c.name.split(' ').pop())}</span><i aria-hidden="true">${icon('close')}</i></button>`:`<span class="pe-slot" aria-hidden="true"><em>${n+1}</em></span>`}).join('');
+  f2.querySelectorAll('.pe-c').forEach(l=>{const i=order.indexOf(l.querySelector('input').value);l.classList.toggle('on',i>-1);l.dataset.n=i>-1?i+1:''})};
+ sync();
+ f2.onchange=e=>{const x=e.target;if(x.name==='fav'){if(x.checked){if(order.length>=5){x.checked=false;toast(t('e_fav'));return}order.push(x.value)}else{const i=order.indexOf(x.value);if(i>-1)order.splice(i,1)}sync()}
+  else if(x.type==='file'&&x.files[0]){const u=URL.createObjectURL(x.files[0]);if(x.name==='avatar')$('#aprev').innerHTML=`<img class="avatar" src="${u}" alt="">`;else $('#bprev').style.backgroundImage=`url('${u}')`}};
+ lu.onclick=e=>{const b=e.target.closest('.pe-slot.on');if(!b)return;const x=box(b.dataset.id);if(x)x.checked=false;const i=order.indexOf(b.dataset.id);if(i>-1)order.splice(i,1);sync()};
+ $('#fq').oninput=e=>{const q=e.target.value.trim().toLowerCase();f2.querySelectorAll('.pe-c').forEach(l=>l.hidden=!!q&&!l.dataset.q.includes(q))};
+ $('#fq').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
  $('#lo').onclick=async()=>{await sb.auth.signOut();location.hash='#/'};
- f2.onsubmit=async e=>{e.preventDefault();const m=$('#msg'),b=f2.querySelector('button.btn:not(.alt)');m.textContent='';const name=f2.username.value.trim(),av=f2.avatar.files[0],bn=f2.banner.files[0],sel=[...f2.querySelectorAll('[name=fav]:checked')].map(x=>x.value);
+ f2.onsubmit=async e=>{e.preventDefault();const m=$('#msg'),b=f2.querySelector('.pe-save .btn');m.textContent='';const name=f2.username.value.trim(),av=f2.avatar.files[0],bn=f2.banner.files[0],sel=[...order];
   if(!/^[A-Za-z0-9_]{3,20}$/.test(name)){m.textContent=t('e_username');return}if(sel.length<1||sel.length>5){m.textContent=t('e_fav');return}
   if(av&&!checkImg(av,2)){m.textContent=t('e_file',{n:2});return}if(bn&&!checkImg(bn,5)){m.textContent=t('e_file',{n:5});return}
   if(p?.banned){m.textContent=t('e_banned');return}
-  b.disabled=true;try{const u={username:name};if(av)u.avatar_url=await uploadImg('avatars',`${st.user.id}/avatar.${extOf(av)}`,av);if(bn)u.banner_url=await uploadImg('banners',`${st.user.id}/banner.${extOf(bn)}`,bn);
-   const r=await sb.from('profiles').update(u).eq('id',st.user.id);if(r.error){m.textContent=r.error.code==='23505'?t('e_taken'):t('e_generic');return}
-   const rm=[...cur].filter(x=>!sel.includes(x)),addc=sel.filter(x=>!cur.has(x));
+  b.disabled=true;try{const u={id:st.user.id,username:name};if(av)u.avatar_url=await uploadImg('avatars',`${st.user.id}/avatar.${extOf(av)}`,av);if(bn)u.banner_url=await uploadImg('banners',`${st.user.id}/banner.${extOf(bn)}`,bn);
+   const r=await sb.from('profiles').upsert(u,{onConflict:'id'});if(r.error){if(r.error.code==='23505'){m.textContent=t('e_taken');return}throw r.error}
+   const rm=[...cur].filter(x=>!sel.includes(x)),addc=sel.filter(x=>!cur.has(x)),keep=sel.filter(x=>cur.has(x));
    if(rm.length){const d=await sb.from('favorite_characters').delete().eq('user_id',st.user.id).in('character_id',rm);if(d.error)throw d.error}
-   if(addc.length){const i=await sb.from('favorite_characters').insert(addc.map((c,n)=>({user_id:st.user.id,character_id:c,position:cur.size-rm.length+n})));if(i.error)throw i.error}
-   toast(t('saved'));location.hash='#/u/'+name}catch(x){m.textContent=t('e_generic')}finally{b.disabled=false}}}
+   if(addc.length){const i=await sb.from('favorite_characters').insert(addc.map(c=>({user_id:st.user.id,character_id:c,position:sel.indexOf(c)})));if(i.error)throw i.error}
+   await Promise.all(keep.map(c=>sb.from('favorite_characters').update({position:sel.indexOf(c)}).eq('user_id',st.user.id).eq('character_id',c)));
+   toast(t('saved'));location.hash='#/u/'+name}catch(x){console.error('profile save',x);m.textContent=t('e_generic')+(x&&(x.message||x.code)?'\n'+(x.message||x.code):'')}finally{b.disabled=false}}}
 // ---- Роутер ----
 function modal(h,label){const m=$('#modal');m.setAttribute('aria-label',label);m.innerHTML=`<div class="mb"><button type="button" class="x" aria-label="${t('close')}" autofocus>${icon('close')}</button>${h}</div>`;m.showModal()}
 function chrome(r){const dark=document.documentElement.dataset.theme!=='light';$('#theme').innerHTML=icon(dark?'sun':'moon');$('#theme').setAttribute('aria-label',dark?'Light theme':'Dark theme');

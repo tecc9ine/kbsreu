@@ -23,11 +23,11 @@ if(FINE&&!RM){let cur=null,ev=null,raf=0;
  const reset=c=>{if(c){c.style.removeProperty('--rx');c.style.removeProperty('--ry')}};
  const frame=()=>{raf=0;if(!ev)return;const e=ev;
   root.style.setProperty('--px',(e.clientX/innerWidth-.5).toFixed(3));root.style.setProperty('--py',(e.clientY/innerHeight-.5).toFixed(3));
-  const c=e.target.closest&&e.target.closest('a.card,.quick,.code,.card.ad');
+  const c=e.target.closest&&e.target.closest('a.card,.quick,.code,.card.ad,.pe-c');
   if(c!==cur){reset(cur);cur=c}
   if(c){const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
    c.style.setProperty('--mx',(x*100).toFixed(1)+'%');c.style.setProperty('--my',(y*100).toFixed(1)+'%');
-   if(c.classList.contains('card')){c.style.setProperty('--rx',((.5-y)*7).toFixed(2)+'deg');c.style.setProperty('--ry',((x-.5)*9).toFixed(2)+'deg')}}};
+   if(c.classList.contains('card')&&!c.closest('.pe')){c.style.setProperty('--rx',((.5-y)*7).toFixed(2)+'deg');c.style.setProperty('--ry',((x-.5)*9).toFixed(2)+'deg')}}};
  addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;ev=e;if(!raf)raf=requestAnimationFrame(frame)},{passive:true});
  document.addEventListener('pointerleave',()=>{reset(cur);cur=null});addEventListener('blur',()=>{reset(cur);cur=null});
 }
