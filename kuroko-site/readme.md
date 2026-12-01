@@ -1,7 +1,13 @@
-# KnB: Street Rivals EU — by z4vet
-1. **Supabase** (supabase.com, Free): создайте проект → SQL Editor → вставьте `supabase/schema.sql` → Run. Authentication → Users → Add user (ваш email+пароль) → выполните последнюю закомментированную строку SQL со своим email.
-2. Project Settings → API: скопируйте Project URL и **anon/publishable** ключ в `config.js`. Никогда не используйте service_role.
-3. **Netlify** (netlify.com, Free): Add new site → Deploy manually → перетащите папку проекта. Получите https://имя.netlify.app. Админка: `/admin/`.
-4. Картинки: `assets/images/characters/<id>.webp` (id = имя в нижнем регистре через дефис, например `tetsuya-kuroko.webp`). Нет файла — показывается заглушка.
-5. Контент: в админке «Контент (JSON)» — скачать бэкап, править, загрузить. Невалидный файл не применяется.
-Лимиты Free: у Supabase пауза проекта после ~1 недели неактивности и лимиты БД/трафика; у Netlify — лимиты трафика/билдов. При превышении сайт может быть временно недоступен; платных услуг не требуется.
+# KnB: Street Rivals EU: обновлённый сайт
+
+Статический сайт (без сборки), Cloudflare Workers Static Assets + Supabase. Роутинг: `#/...`, URL не меняется.
+
+## Что нужно сделать вам
+1. Supabase → SQL Editor → выполнить `supabase/migrations/001_upgrade.sql` целиком (безопасно для повторного запуска, ничего не удаляет). Он выдаёт GRANT-ы (причина `permission denied for table site_content`), создаёт таблицы characters/news/codes/profiles/favorite_characters, RLS, бакеты avatars/banners и политики.
+2. Если ещё не сделали: Authentication → Users → ваш пользователь, затем SQL: `insert into admins select id from auth.users where email='ВАШ_EMAIL' on conflict do nothing;`
+3. Authentication → URL Configuration: Site URL = `https://kbsreu.harrikane0.workers.dev/`, добавьте его же в Redirect URLs (нужно для подтверждения email и восстановления пароля). Authentication → Providers → Email: включите Confirm email.
+4. Зайдите в `/admin/` → Персонажи → «Импорт персонажей из content.json» (один раз, если таблица пуста).
+5. Деплой как раньше (wrangler deploy / git push). Ключ в `config.js` публичный (publishable), service_role нигде не используется.
+
+## Администратор
+Права проверяются на сервере: `is_admin()` + RLS. Роль хранится в таблице `admins`, пользователь не может изменить её через профиль или metadata.

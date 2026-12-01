@@ -4,7 +4,7 @@
    "Seirin",
    "Kaijo",
    "Shutoku",
-   "Touou",
+   "Too",
    "Yosen",
    "Rakuzan"
   ],
@@ -227,7 +227,7 @@
   {
    "id": "daiki-aomine",
    "name": "Daiki Aomine",
-   "team": "Touou",
+   "team": "Too",
    "pos": "",
    "img": "",
    "desc": {
@@ -238,7 +238,7 @@
   {
    "id": "kosuke-wakamatsu",
    "name": "Kosuke Wakamatsu",
-   "team": "Touou",
+   "team": "Too",
    "pos": "",
    "img": "",
    "desc": {
@@ -249,7 +249,7 @@
   {
    "id": "ryo-sakurai",
    "name": "Ryo Sakurai",
-   "team": "Touou",
+   "team": "Too",
    "pos": "",
    "img": "",
    "desc": {
@@ -260,7 +260,7 @@
   {
    "id": "shoichi-imayoshi",
    "name": "Shoichi Imayoshi",
-   "team": "Touou",
+   "team": "Too",
    "pos": "",
    "img": "",
    "desc": {
@@ -271,7 +271,7 @@
   {
    "id": "zone-daiki-aomine",
    "name": "Zone Daiki Aomine",
-   "team": "Touou",
+   "team": "Too",
    "pos": "",
    "img": "",
    "desc": {
