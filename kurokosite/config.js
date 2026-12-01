@@ -1,1 +1,0 @@
-window.CFG={SUPABASE_URL:"https://usysqxvubifjajbachge.supabase.co",SUPABASE_KEY:"sb_publishable_OdUtajLrbnN_yEO7Z9Lngg_0DRJkfDC"};
