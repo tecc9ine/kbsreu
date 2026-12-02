@@ -9,7 +9,7 @@ const onScroll=()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{tick=fal
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
 /* появление блоков каскадом */
 const io='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px',threshold:.05}):null;
-const SEL='.quick,.team-t,.section-top,.scale-note,.radar-box,.chips,.bar,.page-title,.grid>*,.news-grid>*,.codes>*,.stats>*,.two>*,.cmp-head>*,.cmp-row,.tier-item,#gv>.box,#cv>.box,.char-head,.article,.authbox,.pwrap,.empty';
+const SEL='.quick,.team-t,.section-top,.scale-note,.radar-box,.chips,.bar,.page-title,.grid>*,.news-grid>*,.codes>*,.stats>*,.two>*,.cmp-head>*,.cmp-row,#gv>.box,#cv>.box,.char-head,.article,.authbox,.pwrap,.empty';
 let busy=false;
 /* счётчики: только для реальных чисел из data-count */
 function count(){document.querySelectorAll('[data-count]:not([data-c])').forEach(el=>{el.dataset.c=1;const n=+el.dataset.count;if(RM||!n)return;const t0=performance.now(),d=900;const f=now=>{const p=Math.min(1,(now-t0)/d);el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};el.textContent='0';requestAnimationFrame(f)})}
