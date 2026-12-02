@@ -404,3 +404,128 @@ a.card:hover{translate:0 -4px}.card:hover::before{opacity:1}.card:hover::after{o
 .pe-grad:hover,.pe-avo:hover{transform:translateY(-2px)}
 .pe-grad:has(input:checked),.pe-avo:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
 .pe-grad:has(input:focus-visible),.pe-avo:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+
+/* ===== Логотип ZAVET — жидкий анимированный ===== */
+.logo-zt{font-family:var(--display);font-weight:800;letter-spacing:-.02em;font-size:clamp(20px,3vw,28px);background:linear-gradient(135deg,#fff 0%,color-mix(in srgb,var(--accent) 70%,#fff) 50%,#fff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;background-position:0 0;animation:ztShift 4s ease-in-out infinite,ztGlow 3s ease-in-out infinite alternate;filter:drop-shadow(0 2px 12px color-mix(in srgb,var(--accent) 35%,transparent)) position:relative;isolation:isolate}
+.logo-zt::before{content:"";position:absolute;inset:-2px;z-index:-1;border-radius:inherit;background:linear-gradient(135deg,var(--accent),var(--violet),var(--accent));background-size:200% 200%;animation:ztBorder 3s ease infinite;filter:blur(14px);opacity:.5;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+@keyframes ztShift{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+@keyframes ztGlow{0%,100%{filter:drop-shadow(0 2px 12px color-mix(in srgb,var(--accent) 35%,transparent))}50%{filter:drop-shadow(0 2px 24px color-mix(in srgb,var(--violet) 45%,transparent))}}
+@keyframes ztBorder{0%{background-position:0 0}50%{background-position:100% 100%}100%{background-position:0 0}}
+.logo-zt small{display:block;font:600 9px/1.4 var(--body);letter-spacing:.1em;color:var(--muted);margin-top:3px;opacity:.8}
+
+/* ===== Аврора-фон (заменяет старый мягкий) ===== */
+body::before{content:"";position:fixed;inset:-100px;z-index:-2;pointer-events:none;
+ background:linear-gradient(135deg,#0a0c11,#1a1a2e,#16213e,#0f172a,#0a0c11);
+ background-size:400% 400%;animation:auroraWave 14s ease infinite}
+@keyframes auroraWave{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+ background:radial-gradient(circle at 20% 30%,color-mix(in srgb,var(--accent) 20%,transparent),transparent 40%),
+             radial-gradient(circle at 80% 70%,color-mix(in srgb,var(--violet) 15%,transparent),transparent 40%),
+             radial-gradient(circle at 50% 10%,color-mix(in srgb,var(--accent2) 12%,transparent),transparent 40%);
+ background-blend-mode:screen;animation:auroraDrift 20s ease-in-out infinite alternate}
+@keyframes auroraDrift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(20px,-30px) scale(1.1)}}
+:root[data-theme=light] body::before{background:linear-gradient(135deg,#f0f4f8,#e8eef7,#dce7f2,#e8eef7,#f0f4f8)}
+:root[data-theme=light] body::after{opacity:.4}
+
+/* ===== Liquid glass / liquid metal утилиты ===== */
+.liq-glass{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.14);box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 20px 50px -20px rgba(0,0,0,.6);backdrop-filter:blur(24px) saturate(1.6);background:var(--glass)}
+.liq-metal{background:linear-gradient(135deg,color-mix(in srgb,var(--s1) 70%,transparent),color-mix(in srgb,var(--s0) 60%,transparent));border:1px solid var(--line2);box-shadow:0 1px 0 var(--glass-hi) inset,0 0 30px -10px color-mix(in srgb,var(--accent) 25%,transparent);position:relative;isolation:isolate}
+.liq-metal::after{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);background-size:200% 100%;animation:liqSweep 3s linear infinite;opacity:.6}
+@keyframes liqSweep{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.liq-border{position:relative;border-radius:inherit;padding:1px;background:linear-gradient(135deg,var(--accent),var(--violet),var(--accent));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.liq-card{background:var(--liq-bg,var(--s0));border:1px solid var(--liq-border,var(--line));border-radius:var(--r-lg);box-shadow:var(--shadow-lg);transition:transform .35s var(--ease),border-color .3s,box-shadow .3s}
+.liq-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent) 45%,transparent);box-shadow:0 0 40px -12px color-mix(in srgb,var(--accent) 30%,transparent),var(--shadow-lg)}
+.liq-card h3,.liq-card h4{background:linear-gradient(90deg,var(--text),color-mix(in srgb,var(--accent) 50%,transparent));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ===== Теги ранга и команды рядом с ником ===== */
+.prof-tag{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font:700 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;border:1px solid color-mix(in srgb,var(--tc,var(--accent)) 55%,transparent);color:var(--tc,var(--accent));background:color-mix(in srgb,var(--tc,var(--accent)) 10%,var(--s1));box-shadow:0 0 14px -6px color-mix(in srgb,var(--tc,var(--accent)) 40%,transparent)}
+.prof-tag.prof-rank{color:var(--tc);border-color:color-mix(in srgb,var(--tc) 65%,transparent);background:color-mix(in srgb,var(--tc) 14%,var(--s1))}
+.prof-rank.silver{--tc:#c0c6d6;color:#c0c6d6;border-color:color-mix(in srgb,#c0c6d6 65%,transparent);background:color-mix(in srgb,#c0c6d6 12%,var(--s1));box-shadow:0 0 16px -6px color-mix(in srgb,#c0c6d6 35%,transparent)}
+.prof-rank.gold{--tc:#f4c66b;color:#b8860b;border-color:color-mix(in srgb,#f4c66b 65%,transparent);background:color-mix(in srgb,#f4c66b 14%,var(--s1));box-shadow:0 0 20px -6px color-mix(in srgb,#f4c66b 40%,transparent)}
+.prof-rank.purple{--tc:#9b7bff;color:#9b7bff;border-color:color-mix(in srgb,#9b7bff 65%,transparent);background:color-mix(in srgb,#9b7bff 14%,var(--s1));box-shadow:0 0 20px -6px color-mix(in srgb,#9b7bff 40%,transparent)}
+.prof-rank.red{--tc:#ff6b80;color:#ff6b80;border-color:color-mix(in srgb,#ff6b80 65%,transparent);background:color-mix(in srgb,#ff6b80 14%,var(--s1));box-shadow:0 0 20px -6px color-mix(in srgb,#ff6b80 40%,transparent)}
+.prof-tag.prof-team{--tc:var(--tc,var(--accent))}
+
+/* ===== Карточка команды ===== */
+.team-card{display:flex;align-items:center;gap:14px;padding:18px;border-radius:var(--r-lg);border:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--s1) 90%,transparent),var(--s0));position:relative;overflow:hidden;transition:transform .35s var(--ease),border-color .3s,box-shadow .3s}
+.team-card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--tc) 45%,transparent);box-shadow:var(--shadow-lg)}
+.team-logo{width:52px;height:52px;border-radius:14px;flex:none;display:grid;place-items:center;font:700 20px var(--display);background:radial-gradient(circle at 40% 40%,color-mix(in srgb,var(--tc) 25%,transparent),transparent);border:2px solid color-mix(in srgb,var(--tc) 40%,transparent);color:var(--tc);box-shadow:0 0 20px -8px color-mix(in srgb,var(--tc) 30%,transparent)}
+.team-logo svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.team-info{flex:1;min-width:0}
+.team-info h3{font-size:17px;line-height:1.2;margin:0 0 4px}
+.team-info p{color:var(--text2);font-size:13.5px;margin:0 0 6px;white-space:pre-line;line-height:1.5}
+.team-meta{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;font-weight:700;color:var(--muted)}
+.team-meta span{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:var(--glass2);border:1px solid var(--line)}
+.team-actions{display:flex;gap:8px;flex:none}
+.team-actions .btn{flex:none}
+
+/* ===== Логотипы команд (SVG пики) ===== */
+.tlogos{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:10px;margin-top:12px}
+.tlogo-item{border-radius:10px;border:2px solid transparent;background:var(--s0);cursor:pointer;transition:transform .15s,border-color .2s,box-shadow .2s;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px}
+.tlogo-item:hover{transform:translateY(-2px)}
+.tlogo-item:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.tlogo-item .svg{width:34px;height:34px;border-radius:8px;background:var(--s2);border:1px solid var(--line2);display:grid;place-items-center;color:var(--muted)}
+.tlogo-item .svg svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tlogo-item small{font-size:11px;color:var(--muted);font-weight:600;text-align:center;line-height:1.2}
+
+/* ===== Вопросы (Q&A) ===== */
+.q-list{display:flex;flex-direction:column;gap:12px}
+.q-card{display:flex;flex-direction:column;gap:10px;padding:18px;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(180deg,color-mix(in srgb,var(--s1) 92%,transparent),var(--s0));transition:transform .25s var(--ease),border-color .2s}
+.q-card:hover{border-color:color-mix(in srgb,var(--accent) 35%,transparent);transform:translateY(-2px)}
+.q-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.q-user{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:var(--text)}
+.q-meta{font-size:12px;color:var(--muted)}
+.q-text{font-size:15px;color:var(--text2);line-height:1.6;white-space:pre-line}
+.q-answer{margin-top:8px;padding:12px 14px;border-radius:10px;background:color-mix(in srgb,var(--good) 10%,var(--s1));border:1px solid color-mix(in srgb,var(--good) 30%,transparent)}
+.q-answer b{display:block;font-size:12.5px;text-transform:uppercase;letter-spacing:.1em;color:var(--good);margin-bottom:6px;font-family:var(--body)}
+.q-answer p{margin:0;color:var(--text2);font-size:14px;white-space:pre-line}
+.q-ask{display:grid;gap:12px;max-width:620px}
+.q-ask textarea{min-height:120px;resize:vertical}
+.q-empty{text-align:center;padding:40px 20px;color:var(--muted)}
+
+/* ===== О проекте — карточки функций ===== */
+.features-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.feature-card{display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--liq-metal);position:relative;overflow:hidden;transition:transform .35s var(--ease),border-color .3s}
+.feature-card:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--accent) 50%,transparent);box-shadow:0 0 40px -14px color-mix(in srgb,var(--accent) 35%,transparent)}
+.feature-icon{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:color-mix(in srgb,var(--accent) 15%,transparent);border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);color:var(--accent);box-shadow:0 0 20px -10px color-mix(in srgb,var(--accent) 40%,transparent)}
+.feature-card h3{font-size:16px;line-height:1.25;margin:0}
+.feature-card p{color:var(--text2);font-size:14px;line-height:1.6;margin:0}
+.feature-card::after{content:"";position:absolute;right:-10px;bottom:-10px;width:90px;height:90px;border-radius:50%;background:color-mix(in srgb,var(--violet) 15%,transparent);opacity:.4;filter:blur(20px);pointer-events:none}
+
+/* ===== Редактор профиля — конструктор контента ===== */
+.pe-content{display:grid;gap:16px}
+.pe-section{display:grid;gap:10px;padding:18px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--liq-glass)}
+.pe-section h4{font-size:14px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 6px;font-family:var(--body)}
+.pe-banners{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pe-banner{position:relative;height:70px;border-radius:10px;cursor:pointer;border:2px solid transparent;overflow:hidden;transition:transform .15s,border-color .2s,box-shadow .2s}
+.pe-banner img{width:100%;height:100%;object-fit:cover;display:block}
+.pe-banner::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.35);opacity:0;transition:opacity .2s}
+.pe-banner:hover::after,.pe-banner:has(input:checked)::after{opacity:1}
+.pe-banner:hover,.pe-banner:has(input:checked){border-color:var(--accent);transform:translateY(-2px);box-shadow:0 0 20px -6px color-mix(in srgb,var(--accent) 35%,transparent)}
+.pe-upload{display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:var(--r);border:2px dashed var(--line2);background:var(--glass2);text-align:center}
+.pe-upload .icon{width:32px;height:32px;color:var(--accent);margin:0 auto 8px}
+.pe-upload p{margin:0;color:var(--text2);font-size:14px}
+.pe-upload small{color:var(--muted);font-size:12px}
+.pe-prev{position:relative;width:120px;height:120px;border-radius:50%;border:4px solid var(--s1);box-shadow:var(--shadow-lg);overflow:hidden;background:var(--s2)}
+.pe-prev img{width:100%;height:100%;object-fit:cover;display:block}
+.pe-upbtn{position:absolute;right:6px;bottom:6px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--accent);color:#06131c;font-weight:800;box-shadow:0 0 16px -4px var(--accent);transform:translate(12px,12px) scale(0);transition:transform .3s var(--spring);border:2px solid var(--s1)}
+.pe-av:focus-within .pe-upbtn,.pe-av:hover .pe-upbtn{transform:translate(12px,12px) scale(1)}
+.pe-links a{margin-right:10px}
+
+/* ===== Дискорд ссылка в шапке ===== */
+.discord-link{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;border-radius:999px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);background:color-mix(in srgb,var(--accent) 12%,var(--s1));color:var(--accent);font:700 12px var(--body);transition:all .25s var(--ease)}
+.discord-link:hover{background:color-mix(in srgb,var(--accent) 20%,var(--s1));border-color:color-mix(in srgb,var(--accent) 70%,transparent);color:var(--text)}
+.discord-link .icon{width:14px;height:14px}
+
+/* ===== Аватары: убраны SVG, только загрузка ===== */
+.avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;display:grid;place-items:center;font-weight:800;background:linear-gradient(135deg,var(--accent2),var(--violet));color:#fff}
+.avatar.big{width:104px;height:104px;font-size:40px;border:4px solid var(--s1);box-shadow:var(--shadow-lg)}
+.pe-av .avatar{width:104px;height:104px;font-size:40px;border:4px solid var(--s1);box-shadow:var(--shadow-lg)}
+
+/* ===== Секции: скрытие дублей ===== */
+.nav-section{display:none}
+.nav-section.active{display:block}
+
+/* ===== Сообщения ===== */
+.toast{position:fixed;left:50%;bottom:24px;z-index:100;translate:-50% 0;padding:12px 18px;border-radius:14px;background:var(--glass);border:1px solid var(--line2);backdrop-filter:blur(16px);box-shadow:var(--shadow-lg);font-weight:600;font-size:14px;animation:toast 3.2s var(--ease) both;max-width:90vw}
+@keyframes toast{0%{opacity:0;transform:translateY(16px) scale(.96)}8%,88%{opacity:1;transform:none}100%{opacity:0;transform:translateY(8px)}}
