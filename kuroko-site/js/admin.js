@@ -10,7 +10,7 @@ const TABS=['dash','characters','news','codes','tiers','users','settings','ads']
 async function saveSite(mut){let d=(await sb.from('site_content').select('data').eq('id',1).maybeSingle()).data?.data;if(!d)d=await loadStatic();d=JSON.parse(JSON.stringify(d));mut(d);const{error}=await sb.from('site_content').upsert({id:1,data:d,updated_at:new Date().toISOString()});if(error)throw error;return d}
 async function readSite(){return(await sb.from('site_content').select('data').eq('id',1).maybeSingle()).data?.data||await loadStatic()}
 async function main(){if(!sb){A.innerHTML='<p class="err" style="padding:20px">Supabase not configured (config.js)</p>';return}
- const{data:{session}}=await sb.auth.getSession();session?panel():login()}
+ try{const{data:{session}}=await withTimeout(sb.auth.getSession());session?await panel():login()}catch(e){console.error('admin init failed',e);A.innerHTML=`<div class="authbox glass"><p class="err">${esc(e.message||String(e))}</p><button class="btn" onclick="location.reload()">${t('retry')}</button></div>`}}
 function login(){A.innerHTML=`<div class="authbox glass"><h2>${t('admin')}</h2><form class="f" id="lf" style="margin-top:14px"><label>${t('email')}<input name="e" type="email" autocomplete="username" required></label><label>${t('password')}<input name="p" type="password" autocomplete="current-password" required></label><button class="btn">${t('login')}</button><p id="m" class="err"></p></form></div>`;
  $('#lf').onsubmit=async ev=>{ev.preventDefault();const f=ev.target,{error}=await sb.auth.signInWithPassword({email:f.e.value,password:f.p.value});error?$('#m').textContent=t(authErr(error)):panel()}}
 async function panel(){const{data:ok,error}=await sb.rpc('is_admin');
