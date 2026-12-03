@@ -39,7 +39,7 @@ function radar(labels,series){const S=380,c=S/2,R=118,n=labels.length,D=domainOf
  g+=series.map(s=>{const p=s.vals.map((v,i)=>v==null?null:[...pt(i,v),v>REF]).filter(Boolean);if(!p.length)return'';return`<g class="ser"><polygon points="${p.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="${s.color}" fill-opacity=".18" stroke="${s.color}" stroke-width="2" stroke-linejoin="round"/>`+p.map(q=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${q[2]?5:3}" fill="${q[2]?'var(--over)':s.color}"${q[2]?' class="o" stroke="#fff" stroke-width="1.2"':''}/>`).join('')+'</g>'}).join('');
  return`<svg class="radar" viewBox="-40 -10 ${S+80} ${S+20}" role="img" aria-label="${t('overview')}">${g}</svg>`}
 const scaleNote=d=>`<p class="scale-note"><span class="k"><i></i>0–100</span>${d>REF?`<span class="k o"><i></i>${t('over')}</span><span class="k r"><i></i>${t('ref')}</span>`:''}<span>${t('scaleNote')}</span></p>`;
-const R=['home','characters','compare','news','codes','tier','guides','builds','team'];
+const R=['home','characters','compare','news','codes','tier','guides','builds','teams','questions'];
 let D,st={q:'',team:'',pos:'',sort:'team',c:'',tierAttr:'close',f:{q:'',rank:'',pos:'',server:'',sort:'new'},ads:[],user:null,me:null},tok=0;
 const LOCAL_ART=['liu-wei','mitsuhiro-hayakawa','satoshi-tsuchida'];
 const TC={Seirin:'#7fdcff',Kaijo:'#f4c66b',Shutoku:'#5fe0b0',Too:'#6f86ff',Yosen:'#c79bff',Rakuzan:'#ff6b80'};
@@ -51,7 +51,7 @@ const courtArt=()=>`<svg class="hero-art" viewBox="0 0 520 420" aria-hidden="tru
 const hero=()=>{const art=D.characters.filter(c=>c.img||LOCAL_ART.includes(c.id)).slice(0,3);if(art.length===3)art.unshift(art.splice(1,1)[0]);const ord=art;
  return`<div class="stage" aria-hidden="true"><span class="ring"></span><span class="ring r2"></span><span class="orb"></span>${ord.length?ord.map(c=>`<figure class="hc" style="margin:0"><img src="${esc(imgUrl(c))}" alt="" decoding="async" onerror="this.closest('.hc').remove()"><figcaption><b>${esc(c.name)}</b><small>${esc(c.team)}${c.pos?' · '+esc(c.pos):''}</small></figcaption></figure>`).join(''):courtArt()}<span class="sweep"></span></div>`};
 const V={
-home:()=>{const tm=D.settings.teams.filter(x=>D.characters.some(c=>c.team===x));return`<section class="hero"><div><span class="kicker glass in-1"><i></i>${t('heroKicker')}</span><h1 class="in-2"><span class="l1">Kuroko no Basket</span><span>Street Rivals EU</span></h1><p class="hero-description in-3">${t('homeIntro')}</p><div class="btns in-4"><a class="btn" href="#/characters">${icon('characters')}${t('explore')}</a>${ext(D.settings.appstore,'App Store','apple','alt')}${ext(D.settings.telegram,'Telegram','telegram','alt')}</div>
+home:()=>{const tm=D.settings.teams.filter(x=>D.characters.some(c=>c.team===x));return`<section class="hero"><div><span class="zhero in-1" data-zlogo="hero" role="img" aria-label="ZAVET"></span><span class="kicker glass in-1"><i></i>${t('heroKicker')}</span><h1 class="in-2"><span class="l1">Kuroko no Basket</span><span>Street Rivals EU</span></h1><p class="hero-description in-3">${t('homeIntro')}</p><div class="btns in-4"><a class="btn" href="#/characters">${icon('characters')}${t('explore')}</a>${ext(D.settings.appstore,'App Store','apple','alt')}${ext(D.settings.telegram,'Telegram','telegram','alt')}${D.settings.discordHidden?'':ext(safeDiscord(D.settings.discord),'Discord','discord','alt')}</div>
 <div class="hero-stats in-5"><div><b data-count="${D.characters.length}">${D.characters.length}</b><small>${t('statChars')}</small></div><div><b data-count="${tm.length}">${tm.length}</b><small>${t('statTeams')}</small></div><div><b data-count="${POS.length}">${POS.length}</b><small>${t('statPos')}</small></div></div></div>${hero()}</section>
 <section><div class="section-top"><h2>${t('playbook')}</h2></div><div class="quick-grid">${['characters','compare','codes','news','tier','team'].map(k=>`<a class="quick" href="#/${k}"><span class="tile-icon">${icon(k)}</span><span class="go">${icon('external')}</span><span><strong>${t(k)}</strong><small>${t(k+'Intro')}</small></span></a>`).join('')}</div></section>
 ${tm.length?`<section><div class="section-top"><h2>${t('teamsTitle')}</h2></div><div class="teams">${tm.map(x=>`<a class="team-t" href="#/characters" data-team="${esc(x)}" style="--tc:${TC[x]||'var(--accent)'}"><b>${esc(x)}</b><small>${D.characters.filter(c=>c.team===x).length}</small></a>`).join('')}</div></section>`:''}`},
@@ -194,11 +194,11 @@ function chrome(r){const dark=document.documentElement.dataset.theme!=='light';$
  document.querySelectorAll('[data-l]').forEach(b=>{const s=b.dataset.l===I.lang;b.classList.toggle('on',s);b.setAttribute('aria-pressed',s)});
  $('#menu').setAttribute('aria-label',t('menu'));$('#acc').href=st.user?'#/account':'#/login';$('#acc').innerHTML=st.user?avatarEl(st.me):icon('user');$('#acc').setAttribute('aria-label',t(st.user?'account':'login'));
  const f=$('#footer');f.innerHTML=`<div class="footer-inner"><span>${icon('ball')} KNB · STREET RIVALS EU</span><nav><a href="#/team">${t('team')}</a><a href="#/about">${t('about')}</a></nav></div>`;f.hidden=false}
-function render(){const h=location.hash.slice(2).split('/'),r0=h[0]||'home';tok++;document.querySelector('.site-header')?.classList.remove('open');$('#menu')?.setAttribute('aria-expanded','false');document.documentElement.lang=I.lang;const m=$('#modal');if(m.open)m.close();
- const nav=['home','characters','compare','news','codes','tier','guides','builds','team'].includes(r0)?r0:r0==='char'?'characters':'';chrome(nav);window.scrollTo(0,0);$('#app').setAttribute('aria-busy','false');
- if(!D){$('#app').innerHTML=empty('about',t('loadError'));return}
+function renderRoute(){const h=location.hash.slice(2).split('/'),r0=h[0]||'home';tok++;document.querySelector('.site-header')?.classList.remove('open');$('#menu')?.setAttribute('aria-expanded','false');document.documentElement.lang=I.lang;const m=$('#modal');if(m.open)m.close();
+ const nav=['home','characters','compare','news','codes','tier','guides','builds','teams','questions'].includes(r0)?r0:r0==='char'?'characters':r0==='team'?'teams':'';chrome(nav);window.scrollTo(0,0);$('#app').setAttribute('aria-busy','false');
+ if(!D){$('#app').innerHTML=empty('about',t('loadError'))+`<p style="text-align:center"><button type="button" class="btn" onclick="location.reload()">${t('retry')}</button></p>`;return}
  const A=$('#app');
- if(r0==='char')charPage(h[1]);else if(r0==='compare')cmpPage(h[1],h[2]);else if(r0==='news')newsPage(h[1]);else if(r0==='codes')codesPage();
+ if(r0==='char')charPage(h[1]);else if(r0==='compare')cmpPage(h[1],h[2]);else if(r0==='news')newsPage(h[1]);else if(r0==='codes')codesPage();else if(r0==='teams')teamsPage();else if(r0==='questions')questionsPage();
  else if(r0==='u'&&h[1])profilePage(decodeURIComponent(h[1]));else if(r0==='account')accountPage();
  else if(['login','register','forgot','reset'].includes(r0))authForm(r0);
  else{const o=(V[r0]||V.home)();if(typeof o==='string')A.innerHTML=o}}
@@ -211,11 +211,20 @@ document.addEventListener('click',e=>{const m=$('#modal');if(e.target.closest('.
  const cp=e.target.closest('[data-copy]');if(cp){const v=cp.dataset.copy;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).catch(()=>{const x=document.createElement('textarea');x.value=v;document.body.append(x);x.select();document.execCommand('copy');x.remove()}).then(()=>toast(t('copied')))}
  if(e.target.closest('#theme')){const d=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=d;localStorage.theme=d;document.querySelector('meta[name=theme-color]').content=d==='dark'?'#0a0e19':'#eef1f8';chrome(location.hash.slice(2).split('/')[0]||'home')}
  const l=e.target.closest('[data-l]');if(l&&l.dataset.l!==I.lang){I.lang=l.dataset.l;localStorage.lang=I.lang;render()}});
+function render(){try{renderRoute()}catch(e){console.error('render failed',e);const A=$('#app');A.setAttribute('aria-busy','false');
+ A.innerHTML=empty('about',t('loadError'))+`<p style="text-align:center"><button type="button" class="btn" onclick="location.reload()">${t('retry')}</button></p>`}}
 addEventListener('hashchange',render);
-async function loadMe(){if(!st.user){st.me=null;return}try{const{data}=await sb.from('profiles').select('id,username,avatar_url,banned').eq('id',st.user.id).maybeSingle();st.me=data}catch(e){}}
-async function boot(){try{D=await loadContent()}catch(e){}
- if(sb){const{data}=await sb.auth.getSession();st.user=data.session?.user||null;await loadMe();
-  sb.auth.onAuthStateChange((ev,s)=>{const prev=st.user?.id;st.user=s?.user||null;if(ev==='PASSWORD_RECOVERY'){location.hash='#/reset';return}if(prev!==st.user?.id)setTimeout(async()=>{await loadMe();render()},0)})}
- if(location.search.includes('code=')&&sb)setTimeout(()=>history.replaceState(null,'',location.pathname+location.hash),1500);
- render()}
+async function loadMe(){if(!st.user){st.me=null;return}try{const{data}=await withTimeout(sb.from('profiles').select('id,username,avatar_url,banned').eq('id',st.user.id).maybeSingle());st.me=data}catch(e){console.warn('profile load failed',e);st.me=null}}
+async function boot(){
+ // 1) Мгновенный показ сайта из локального data/content.json: без ожидания Supabase и интернета
+ try{D=await loadStatic()}catch(e){console.error('static content failed',e)}
+ render();
+ // 2) В фоне подключаем Supabase (библиотека грузится с таймаутом) и обновляем данные
+ await window.sbReady;initSb();
+ if(!sb)return;
+ try{D=await loadContent(true)||D}catch(e){console.error('content load failed',e)}
+ try{const{data}=await withTimeout(sb.auth.getSession());st.user=data?.session?.user||null;await loadMe()}catch(e){console.error('auth init failed',e);st.user=null;st.me=null}
+ try{sb.auth.onAuthStateChange((ev,s)=>{const prev=st.user?.id;st.user=s?.user||null;if(ev==='PASSWORD_RECOVERY'){location.hash='#/reset';return}if(prev!==st.user?.id)setTimeout(async()=>{await loadMe();render()},0)})}catch(e){console.error('auth listener failed',e)}
+ if(location.search.includes('code='))setTimeout(()=>history.replaceState(null,'',location.pathname+location.hash),1500);
+ const f=document.activeElement;if(!(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName))&&!$('#modal').open)render()}
 boot();
