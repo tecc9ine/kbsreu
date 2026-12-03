@@ -1,4 +1,4 @@
-const $=s=>document.querySelector(s);
+﻿const $=s=>document.querySelector(s);
 const t=(k,v)=>{let s=I.T[I.lang][k]??I.T.ru[k]??k;if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
 const L=o=>!o?'':typeof o==='string'?o:(o[I.lang]||o.ru||o.en||'');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11,7 +11,7 @@ const toast=m=>{const e=document.createElement('div');e.className='toast';e.setA
 const title=(k,txt)=>`<div class="page-title"><h1>${icon(k)}${txt||t(k)}</h1></div>`;
 const empty=(k,txt)=>`<div class="box empty"><span class="tile-icon">${icon(k)}</span><p>${txt}</p></div>`;
 const search=(id,v='')=>`<div class="search">${icon('search')}<input id="${id}" type="search" aria-label="${t("search")}" placeholder="${t('search')}" value="${esc(v)}"></div>`;
-const ext=(u,l,s,v='')=>`<a class="btn ${v}" href="${esc(u)}" target="_blank" rel="noopener">${icon(s)}${l}${icon('external')}</a>`;
+const ext=(u,l,s,v='')=>`<a class="btn ${v}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${icon(s)}${l}${icon('external')}</a>`;
 const opts=(a,all,lbl)=>(all?`<option value="">${lbl||t('all')}</option>`:'')+a.map(x=>`<option>${esc(x)}</option>`).join('');
 const csel=(id,cur)=>`<select id="${id}"><option value="">${t('choose')}</option>${D.characters.map(c=>`<option value="${esc(c.id)}"${c.id===cur?' selected':''}>${esc(c.name)}</option>`).join('')}</select>`;
 const GL={off:'offense',def:'defense',gen:'general'};
@@ -51,7 +51,7 @@ const courtArt=()=>`<svg class="hero-art" viewBox="0 0 520 420" aria-hidden="tru
 const hero=()=>{const art=D.characters.filter(c=>c.img||LOCAL_ART.includes(c.id)).slice(0,3);if(art.length===3)art.unshift(art.splice(1,1)[0]);const ord=art;
  return`<div class="stage" aria-hidden="true"><span class="ring"></span><span class="ring r2"></span><span class="orb"></span>${ord.length?ord.map(c=>`<figure class="hc" style="margin:0"><img src="${esc(imgUrl(c))}" alt="" decoding="async" onerror="this.closest('.hc').remove()"><figcaption><b>${esc(c.name)}</b><small>${esc(c.team)}${c.pos?' · '+esc(c.pos):''}</small></figcaption></figure>`).join(''):courtArt()}<span class="sweep"></span></div>`};
 const V={
-home:()=>{const tm=D.settings.teams.filter(x=>D.characters.some(c=>c.team===x));return`<section class="hero"><div><span class="kicker glass in-1"><i></i>${t('heroKicker')}</span><h1 class="in-2"><span class="l1">Kuroko no Basket</span><span>Street Rivals EU</span></h1><p class="hero-description in-3">${t('homeIntro')}</p><div class="btns in-4"><a class="btn" href="#/characters">${icon('characters')}${t('explore')}</a>${ext(D.settings.appstore,'App Store','apple','alt')}${ext(D.settings.telegram,'Telegram','telegram','alt')}</div>
+home:()=>{const tm=D.settings.teams.filter(x=>D.characters.some(c=>c.team===x)),s=D.settings,ht=s.homeTitle?esc(L(s.homeTitle)):'<span class="l1">Kuroko no Basket</span><span>Street Rivals EU</span>',hi=s.homeIntro?esc(L(s.homeIntro)):t('homeIntro'),dc=safeLink(s.discord||'https://discord.gg/UKKG4gwMg');setTimeout(loadAnnouncements,0);return`<div id="home-ann"></div><section class="hero"><div><div class="hero-zwrap in-1"><div class="hero-zlogo" data-zlogo="hero"></div><div class="hero-zbrand"><strong>ZAVET</strong><small>${t('heroKicker')}</small></div></div><h1 class="in-2">${ht}</h1><p class="hero-description in-3">${hi}</p><div class="btns in-4"><a class="btn" href="#/characters">${icon('characters')}${t('explore')}</a>${safeLink(s.appstore)?ext(safeLink(s.appstore),'App Store','apple','alt'):''}${safeLink(s.telegram)?ext(safeLink(s.telegram),'Telegram','telegram','alt'):''}${dc?ext(dc,'Discord','discord','alt'):''}</div>
 <div class="hero-stats in-5"><div><b data-count="${D.characters.length}">${D.characters.length}</b><small>${t('statChars')}</small></div><div><b data-count="${tm.length}">${tm.length}</b><small>${t('statTeams')}</small></div><div><b data-count="${POS.length}">${POS.length}</b><small>${t('statPos')}</small></div></div></div>${hero()}</section>
 <section><div class="section-top"><h2>${t('playbook')}</h2></div><div class="quick-grid">${['characters','compare','codes','news','tier','team'].map(k=>`<a class="quick" href="#/${k}"><span class="tile-icon">${icon(k)}</span><span class="go">${icon('external')}</span><span><strong>${t(k)}</strong><small>${t(k+'Intro')}</small></span></a>`).join('')}</div></section>
 ${tm.length?`<section><div class="section-top"><h2>${t('teamsTitle')}</h2></div><div class="teams">${tm.map(x=>`<a class="team-t" href="#/characters" data-team="${esc(x)}" style="--tc:${TC[x]||'var(--accent)'}"><b>${esc(x)}</b><small>${D.characters.filter(c=>c.team===x).length}</small></a>`).join('')}</div></section>`:''}`},
@@ -74,7 +74,11 @@ team(){const s=D.settings;$('#app').innerHTML=`${title('team')}<div class="two">
   try{await Ads.add({nick:v.nick.trim(),rank:v.rank,position:v.position,server:v.server,slots:+v.slots,description:v.description.trim(),contact:v.contact.trim(),status:'pending'});localStorage.lastAd=Date.now();f.reset();m.textContent=t('sent')}catch(x){m.textContent=x.message==='nodb'?t('nodb'):t('err')}};
  [['fq','q'],['fr','rank'],['fp','pos'],['fs','server'],['fo','sort']].forEach(([id,k])=>{const el=$('#'+id);el.value=st.f[k];el.oninput=e=>{st.f[k]=e.target.value;board()}});
  const my=tok;$('#board').innerHTML=empty('team',t('loading'));Ads.list().then(a=>{if(my!==tok)return;st.ads=a;board()}).catch(()=>{if(my===tok)$('#board').innerHTML=empty('about',t('loadError'))})},
-about:()=>`${title('about')}<div class="two"><div><div class="box"><p>${t('about1')}</p></div><div class="box"><p>${t('unoff')}</p></div></div><aside class="box">${ext('https://t.me/z4vet_kbsr','@z4vet_kbsr','telegram')}</aside></div>`
+about:()=>{const s=D.settings,lead=s.aboutLead?esc(L(s.aboutLead)):t('aboutLead'),dc=safeLink(s.discord||'https://discord.gg/UKKG4gwMg'),tg=safeLink(s.telegram||'https://t.me/z4vet_kbsr'),ap=safeLink(s.appstore);
+ const feats=[['characters','feat_chars','#/characters'],['teams','feat_teams','#/teams'],['questions','feat_qa','#/questions'],['user','feat_prof','#/account'],['award','feat_ranks','#/teams'],['shield','feat_iq','#/questions'],['bell','feat_notif',''],['sun','feat_ui','']];
+ return`${title('about')}<section class="box glass about-hero"><div class="hero-zwrap"><div class="hero-zlogo" data-zlogo="hero" style="width:60px;height:60px"></div><div class="hero-zbrand"><strong>ZAVET</strong><small>${t('unoff')}</small></div></div><p class="about-lead">${lead}</p></section>
+ <section class="feat-grid" aria-label="${t('about')}">${feats.map(([ic,k,href])=>href?`<a class="feat-card glass-3d" href="${href}"><span class="tile-icon">${icon(ic)}</span><span class="go">${icon('external')}</span><div><h3>${t(k+'_t')}</h3><p>${t(k+'_d')}</p></div></a>`:`<article class="feat-card glass-3d"><span class="tile-icon">${icon(ic)}</span><div><h3>${t(k+'_t')}</h3><p>${t(k+'_d')}</p></div></article>`).join('')}</section>
+ <section class="box glass row about-links">${tg?ext(tg,'Telegram','telegram'):''}${dc?ext(dc,'Discord','discord','alt'):''}${ap?ext(ap,'App Store','apple','alt'):''}</section>`}
 };
 function tierList(){const key=st.tierAttr,a=ATTRS.find(x=>x.k===key)||ATTRS[0],chars=rankCharacters(D.characters,key),d=domainOf(chars.map(c=>c.attrs&&c.attrs[key]));
  $('#tier-list').innerHTML=chars.map((c,i)=>{const v=c.attrs&&c.attrs[key],top=v!=null&&i<3?` top top-${i+1}`:'';return`<li class="tier-item${top}"><a class="tier-row" href="#/char/${esc(c.id)}" style="--tc:${TC[c.team]||'var(--accent)'}"><span class="tier-place"><b>${String(i+1).padStart(2,'0')}</b>${v!=null&&i<3?`<small>TOP ${i+1}</small>`:''}</span><span class="tier-person">${pic(c)}<span class="tier-name"><b>${esc(c.name)}</b><small>${esc(c.team)}${c.pos?' · '+esc(c.pos):''}</small></span></span><span class="tier-meter">${track(v,d,'track',c.name+' · '+a.name)}</span><span class="tier-value${v==null?' empty-value':''}">${vnum(v)}<small>${esc(a.name)}</small></span></a></li>`}).join('')}
@@ -140,52 +144,112 @@ function authForm(kind){const k={login:[fld('email',t('email'),'email','autocomp
    else{r=await sb.auth.updateUser({password:v.password});if(r.error)throw r.error;toast(t('pwUpdated'));location.hash='#/account'}
   }catch(x){m.textContent=t(authErr(x))}finally{b.disabled=false;b.textContent=old}}}
 // ---- Профили ----
-const avatarEl=(p,big)=>p&&p.avatar_url?`<img class="avatar" src="${esc(p.avatar_url)}" alt="" loading="lazy">`:`<span class="avatar" aria-hidden="true">${esc((p?.username||'?')[0].toUpperCase())}</span>`;
+const avatarEl=(p,big)=>p&&p.avatar_url?`<img class="avatar" src="${esc(p.avatar_url)}" alt="" loading="lazy" onerror="this.outerHTML='<span class=avatar>${esc((p?.username||'?')[0].toUpperCase())}</span>'">`:`<span class="avatar" aria-hidden="true">${esc((p?.username||'?')[0].toUpperCase())}</span>`;
+const teamLogoUrl=lp=>lp&&sb?pubUrl('team-logos',lp):'';
+const teamBadgeEl=tm=>tm?`<a class="team-badge" href="#/teams">${tm.logo_path&&sb?`<img src="${esc(teamLogoUrl(tm.logo_path))}" alt="" onerror="this.remove()">`:''}<span>${esc(tm.name)}</span></a>`:'';
+const iqPill=v=>`<span class="iq-pill" title="${esc(t('rivalIqHelp'))}">IQ ${Number(v)||0}</span>`;
+const DEFAULT_LAYOUT={order:['favorites','rank','bio','team'],hidden:[]};
+const normLayout=l=>{const base=DEFAULT_LAYOUT.order;const ord=Array.isArray(l?.order)?l.order.filter(k=>base.includes(k)):[];base.forEach(k=>{if(!ord.includes(k))ord.push(k)});const hid=Array.isArray(l?.hidden)?l.hidden.filter(k=>base.includes(k)):[];return{order:ord,hidden:hid}};
 const favGrid=ids=>{const cs=ids.map(i=>D.characters.find(c=>c.id===i)).filter(Boolean);return cs.length?`<div class="favs n${cs.length}">${cs.map(c=>`<a class="card" href="#/char/${esc(c.id)}">${pic(c)}<div class="cb"><h3>${esc(c.name)}</h3><p class="meta">${esc(c.team)}${c.pos?' · '+esc(c.pos):''}</p></div></a>`).join('')}</div>`:`<p class="mu">${t('noFavs')}</p>`};
+async function loadAnnouncements(){const el=$('#home-ann');if(!el||!sb)return;try{const{data,error}=await withTimeout(sb.from('announcements').select('id,title,body,link').eq('published',true).eq('on_home',true).order('created_at',{ascending:false}).limit(3));if(error||!data||!data.length)return;el.innerHTML=`<div class="ann-bar">${data.map(a=>{const lk=safeLink(a.link);return`<div class="ann-card"><div><b>${esc(a.title)}</b>${a.body?`<p>${esc(a.body)}</p>`:''}</div>${lk?`<a class="btn sm alt" href="${esc(lk)}"${/^https?:/i.test(lk)?' target="_blank" rel="noopener"':''}>${t('details')}</a>`:''}</div>`}).join('')}</div>`}catch(e){}}
+async function fetchUserTeam(uid){if(!sb||!uid)return null;try{const{data:m}=await sb.from('team_members').select('team_id,role').eq('user_id',uid).maybeSingle();if(!m)return null;const{data:tm}=await sb.from('teams').select('id,name,logo_path,recruiting').eq('id',m.team_id).maybeSingle();return tm?{...tm,role:m.role}:null}catch(e){return null}}
+function renderProfileBlocks(p,favIds,tm){const lay=normLayout(p.layout);
+ const blocks={
+  favorites:()=>`<section class="p-block"><h3>${t('favorites')}</h3>${favGrid(favIds)}</section>`,
+  rank:()=>`<section class="p-block"><h3>${t('block_rank')}</h3>${p.rank?`<div>${rankBadge(p.rank,I.lang,p.rank_verified)}<p class="mu" style="margin:6px 0 0;font-size:12px">${p.rank_verified?t('verifiedRank'):t('communityRank')}</p></div>`:`<p class="mu">${t('rankNone')}</p>`}</section>`,
+  bio:()=>`<section class="p-block"><h3>${t('block_bio')}</h3><p style="margin:0">${p.bio?esc(p.bio).replace(/\n/g,'<br>'):`<span class="mu">—</span>`}</p></section>`,
+  team:()=>`<section class="p-block"><h3>${t('block_team')}</h3>${tm?`<div class="team-head">${tm.logo_path?`<img class="tlogo" src="${esc(teamLogoUrl(tm.logo_path))}" alt="" onerror="this.style.display='none'">`:`<span class="tlogo-ph">${esc(tm.name.slice(0,2).toUpperCase())}</span>`}<div><a href="#/teams"><b>${esc(tm.name)}</b></a><p class="meta" style="margin:2px 0 0">${tm.role==='owner'?t('roleLeader'):tm.role==='co_leader'?t('roleCoLeader'):t('roleMember')}</p></div></div>`:`<p class="mu">—</p>`}</section>`
+ };
+ return lay.order.filter(k=>!lay.hidden.includes(k)).map(k=>blocks[k]?blocks[k]():'').join('');
+}
 async function profilePage(name){const my=tok;$('#app').innerHTML=`<div class="loading"></div>`;
- try{const{data:p}=await sb.from('profiles').select('id,username,avatar_url,banner_url,created_at').ilike('username',name.replace(/_/g,'\\_')).maybeSingle();if(my!==tok)return;if(!p){$('#app').innerHTML=empty('user',t('noProfile'));return}
-  const{data:f}=await sb.from('favorite_characters').select('character_id').eq('user_id',p.id).order('position');if(my!==tok)return;
-  $('#app').innerHTML=`<div class="pwrap glass"><div class="pbanner" style="${esc(bannerCss(p.banner_url))}"></div><div class="phead">${avatarEl(p)}<div><h1>${esc(p.username)}</h1><p class="meta" style="margin:0">${t('joined')}: ${fdate(p.created_at)}</p></div>${st.user&&st.user.id===p.id?`<a class="btn sm alt" href="#/account" style="margin-left:auto">${icon('user')}${t('edit')}</a>`:''}</div></div><h2 style="margin-bottom:12px">${t('favorites')}</h2>${favGrid((f||[]).map(x=>x.character_id))}`}
+ try{let{data:p,error}=await sb.from('profiles').select('id,username,avatar_url,banner_url,created_at,bio,rank,rank_verified,rival_iq,show_team_badge,show_rank_badge,layout').ilike('username',name.replace(/_/g,'\\_')).maybeSingle();
+  if(error){const r=await sb.from('profiles').select('id,username,avatar_url,banner_url,created_at').ilike('username',name.replace(/_/g,'\\_')).maybeSingle();p=r.data}
+  if(my!==tok)return;if(!p){$('#app').innerHTML=empty('user',t('noProfile'));return}
+  const[fr,tm]=await Promise.all([sb.from('favorite_characters').select('character_id').eq('user_id',p.id).order('position'),fetchUserTeam(p.id)]);if(my!==tok)return;
+  const favIds=(fr.data||[]).map(x=>x.character_id);
+  const badges=`<div class="name-badges">${p.show_rank_badge!==false&&p.rank?rankBadge(p.rank,I.lang,p.rank_verified):''}${p.show_team_badge!==false&&tm?teamBadgeEl(tm):''}${iqPill(p.rival_iq)}</div>`;
+  $('#app').innerHTML=`<div class="pwrap glass"><div class="pbanner" style="${esc(bannerCss(p.banner_url))}"></div><div class="phead">${avatarEl(p)}<div><h1>${esc(p.username)}</h1>${badges}<p class="meta" style="margin:4px 0 0">${t('joined')}: ${fdate(p.created_at)}</p></div>${st.user&&st.user.id===p.id?`<a class="btn sm alt" href="#/account" style="margin-left:auto">${icon('user')}${t('edit')}</a>`:''}</div></div><div style="display:grid;gap:14px">${renderProfileBlocks(p,favIds,tm)}</div>`}
  catch(e){if(my===tok)$('#app').innerHTML=empty('user',t('loadError'))}}
 async function accountPage(){if(!sb){$('#app').innerHTML=empty('user',t('nodb'));return}
  if(!st.user){$('#app').innerHTML=empty('user',t('needLogin')+` <a class="btn sm" href="#/login">${t('login')}</a>`);return}
- const my=tok;const{data:p}=await sb.from('profiles').select('*').eq('id',st.user.id).maybeSingle();const{data:f}=await sb.from('favorite_characters').select('character_id').eq('user_id',st.user.id).order('position');if(my!==tok)return;
+ const my=tok;const[{data:p},{data:f},tm]=await Promise.all([sb.from('profiles').select('*').eq('id',st.user.id).maybeSingle(),sb.from('favorite_characters').select('character_id').eq('user_id',st.user.id).order('position'),fetchUserTeam(st.user.id)]);if(my!==tok)return;
  st.me=p;const cur=new Set((f||[]).map(x=>x.character_id).filter(id=>D.characters.some(c=>c.id===id))),order=[...cur],byId=id=>D.characters.find(c=>c.id===id);
- const curAv=AVATARS.find(n=>p?.avatar_url===avatarSrc(n))||'',curBn=(p?.banner_url||'').startsWith('grad:')?p.banner_url.slice(5):'';
+ const curBn=(p?.banner_url||'').startsWith('grad:')?p.banner_url.slice(5):'';
+ let avatarUrl=p?.avatar_url||null,pendingAvFile=null,removeAv=false,lay=normLayout(p?.layout);
  const kit=`<section class="pe-kit"><h3>${t('banner')}</h3><div class="pe-grads" role="radiogroup" aria-label="${esc(t('banner'))}">${Object.keys(BANNERS).map(k=>`<label class="pe-grad" style="background:${BANNERS[k]}" title="${k}"><input class="vh" type="radio" name="bn" value="${k}"${k===curBn?' checked':''} aria-label="${k}"></label>`).join('')}</div>
-  <h3>${t('avatar')}</h3><div class="pe-avs" role="radiogroup" aria-label="${esc(t('avatar'))}">${AVATARS.map(n=>`<label class="pe-avo"><input class="vh" type="radio" name="av" value="${n}"${n===curAv?' checked':''} aria-label="${n}"><img src="${avatarSrc(n)}" alt="" loading="lazy"></label>`).join('')}</div></section>`;
+  <h3>${t('avatar')}</h3>
+  <div class="file-row"><label class="btn sm alt file-lbl">${icon('upload')}<span>${t('uploadAvatar')}</span><input type="file" id="av-file" accept="image/png,image/jpeg,image/webp" class="vh"></label><button type="button" class="btn sm danger" id="av-rm">${icon('trash')}${t('removeAvatar')}</button><span class="meta">${t('imgHint')}</span></div>
+  <div class="up-prog" id="av-prog" hidden><i></i><span>${t('uploading')}</span></div></section>`;
+ const metaSec=`<section class="box" style="display:grid;gap:12px">
+  <div class="fgrid"><label>${t('rankLabel')}<select name="rank" id="p-rank">${rankOptions(p?.rank||'',true,t('rankNone'))}</select></label>
+  <div style="display:grid;gap:6px;align-content:end"><span class="meta">${p?.rank_verified?t('verifiedRank'):t('communityRank')}</span><div>${iqPill(p?.rival_iq)} <span class="meta">${t('rivalIqHelp')}</span></div></div></div>
+  <label>${t('bio')}<textarea name="bio" id="p-bio" maxlength="300" rows="3" placeholder="${esc(t('bioPh'))}">${esc(p?.bio||'')}</textarea></label>
+  <div class="row"><label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" name="show_rank_badge" id="p-srb"${p?.show_rank_badge!==false?' checked':''}><span>${t('showRankBadge')}</span></label>
+  <label class="row" style="gap:6px;cursor:pointer"><input type="checkbox" name="show_team_badge" id="p-stb"${p?.show_team_badge!==false?' checked':''}><span>${t('showTeamBadge')}</span></label></div>
+ </section>`;
+ const builderSec=`<section class="box" style="display:grid;gap:12px">
+  <div><h3 style="margin:0">${t('profileLayout')}</h3><p class="mu" style="margin:4px 0 0">${t('layoutHint')}</p></div>
+  <div class="pb-grid"><div class="pb-list" id="pb-list"></div><div><p class="meta" style="margin:0 0 8px"><b>${t('livePreview')}</b></p><div class="pb-preview" id="pb-prev"></div></div></div>
+ </section>`;
  $('#app').innerHTML=`${title('user',t('account'))}<form class="pe f" id="pf" novalidate>
  <section class="pe-hero"><div class="pe-banner" id="bprev" style="${esc(bannerCss(p?.banner_url))}"></div>
   <div class="pe-id"><span class="pe-av"><span id="aprev">${avatarEl(p)}</span></span>
   <div class="pe-who"><label class="pe-field">${t('username')}<input name="username" value="${esc(p?.username||'')}" maxlength="20" autocapitalize="off" autocomplete="username"></label><small class="mu">3–20 · A–Z a–z 0–9 _</small></div>
   <div class="row pe-links"><a class="btn sm alt" href="#/u/${esc(p?.username||'')}">${icon('user')}${t('myProfile')}</a><button type="button" class="btn sm alt" id="lo">${t('logout')}</button></div></div></section>
- ${kit}
+ ${kit}${metaSec}${builderSec}
  <section class="pe-fav"><div class="pe-fh"><h3>${t('favorites')}</h3><b class="pe-cnt" id="cnt"></b></div><p class="mu">${t('favHint')}</p>
   <div class="pe-lineup" id="lu" aria-live="polite"></div>
   <label class="search pe-search">${icon('search')}<input type="search" id="fq" placeholder="${esc(t('search'))}" autocomplete="off"></label>
   <div class="pe-pick" id="pk">${D.characters.map(c=>`<label class="pe-c" data-q="${esc((c.name+' '+c.team).toLowerCase())}" style="--tc:${TC[c.team]||'var(--accent)'}"><input class="vh" type="checkbox" name="fav" value="${esc(c.id)}"${cur.has(c.id)?' checked':''}>${pic(c)}<span class="pe-cn"><b>${esc(c.name)}</b><small>${esc(c.team)}${c.pos?' · '+esc(c.pos):''}</small></span><i class="pe-ck" aria-hidden="true"></i></label>`).join('')}</div></section>
  <div class="pe-save"><button class="btn">${t('saveChanges')}</button><p id="msg" class="err" role="alert"></p></div></form>`;
  const f2=$('#pf'),cnt=$('#cnt'),lu=$('#lu'),box=id=>[...f2.querySelectorAll('[name=fav]')].find(x=>x.value===id);
+ const renderBuilder=()=>{
+  $('#pb-list').innerHTML=lay.order.map((k,i)=>`<div class="pb-item" draggable="true" data-i="${i}"><label class="row" style="gap:8px;cursor:pointer"><span class="pb-drag" aria-hidden="true">⋮⋮</span><input type="checkbox" data-bk="${k}"${!lay.hidden.includes(k)?' checked':''}><span>${t('block_'+k)}</span></label><div class="row"><button type="button" class="btn sm alt" data-mv="${i}:-1"${i===0?' disabled':''} aria-label="${t('moveUp')}">↑</button><button type="button" class="btn sm alt" data-mv="${i}:1"${i===lay.order.length-1?' disabled':''} aria-label="${t('moveDown')}">↓</button></div></div>`).join('');
+  const sim={username:f2.username.value.trim()||p?.username||'Player',rank:$('#p-rank').value||null,rank_verified:p?.rank_verified&&$('#p-rank').value===p?.rank,bio:$('#p-bio').value.trim(),rival_iq:p?.rival_iq||0,show_rank_badge:$('#p-srb').checked,show_team_badge:$('#p-stb').checked,layout:lay};
+  $('#pb-prev').innerHTML=`<div><b>${esc(sim.username)}</b><div class="name-badges">${sim.show_rank_badge&&sim.rank?rankBadge(sim.rank,I.lang,sim.rank_verified):''}${sim.show_team_badge&&tm?teamBadgeEl(tm):''}${iqPill(sim.rival_iq)}</div></div>`+renderProfileBlocks(sim,order,tm);
+ };
  const sync=()=>{cnt.textContent=order.length+'/5';cnt.classList.toggle('full',order.length===5);
   lu.innerHTML=[0,1,2,3,4].map(n=>{const c=byId(order[n]);return c?`<button type="button" class="pe-slot on" data-id="${esc(c.id)}" style="--tc:${TC[c.team]||'var(--accent)'}" aria-label="${esc(c.name)}">${pic(c)}<span>${esc(c.name.split(' ').pop())}</span><i aria-hidden="true">${icon('close')}</i></button>`:`<span class="pe-slot" aria-hidden="true"><em>${n+1}</em></span>`}).join('');
-  f2.querySelectorAll('.pe-c').forEach(l=>{const i=order.indexOf(l.querySelector('input').value);l.classList.toggle('on',i>-1);l.dataset.n=i>-1?i+1:''})};
+  f2.querySelectorAll('.pe-c').forEach(l=>{const i=order.indexOf(l.querySelector('input').value);l.classList.toggle('on',i>-1);l.dataset.n=i>-1?i+1:''});renderBuilder()};
  sync();
+ $('#av-file').onchange=e=>{const file=e.target.files[0];if(!file)return;if(!checkImg(file,2)){toast(t('e_file',{n:2}));e.target.value='';return}pendingAvFile=file;removeAv=false;const url=URL.createObjectURL(file);$('#aprev').innerHTML=`<img class="avatar" src="${url}" alt="">`};
+ $('#av-rm').onclick=()=>{pendingAvFile=null;removeAv=true;avatarUrl=null;$('#av-file').value='';$('#aprev').innerHTML=avatarEl({username:f2.username.value||p?.username})};
+ let dragIdx=-1;
+ $('#pb-list').ondragstart=e=>{const it=e.target.closest('.pb-item');if(!it)return;dragIdx=+it.dataset.i;it.classList.add('dragging');e.dataTransfer.effectAllowed='move'};
+ $('#pb-list').ondragover=e=>{if(dragIdx<0)return;e.preventDefault();const it=e.target.closest('.pb-item');$('#pb-list').querySelectorAll('.pb-item.over').forEach(x=>x.classList.remove('over'));if(it&&+it.dataset.i!==dragIdx)it.classList.add('over')};
+ $('#pb-list').ondrop=e=>{e.preventDefault();const it=e.target.closest('.pb-item');if(!it||dragIdx<0)return;const to=+it.dataset.i;if(to!==dragIdx){const[mv]=lay.order.splice(dragIdx,1);lay.order.splice(to,0,mv);renderBuilder()}dragIdx=-1};
+ $('#pb-list').ondragend=()=>{dragIdx=-1;$('#pb-list').querySelectorAll('.pb-item').forEach(x=>x.classList.remove('dragging','over'))};
+ $('#pb-list').onclick=e=>{const mv=e.target.closest('[data-mv]');if(mv){const[i,d]=mv.dataset.mv.split(':').map(Number),j=i+d;if(j>=0&&j<lay.order.length){[lay.order[i],lay.order[j]]=[lay.order[j],lay.order[i]];renderBuilder()}}};
+ $('#pb-list').onchange=e=>{const bk=e.target.dataset.bk;if(!bk)return;if(e.target.checked)lay.hidden=lay.hidden.filter(x=>x!==bk);else if(!lay.hidden.includes(bk))lay.hidden.push(bk);renderBuilder()};
+ f2.oninput=e=>{if(['username','bio'].includes(e.target.name))renderBuilder()};
  f2.onchange=e=>{const x=e.target;if(x.name==='fav'){if(x.checked){if(order.length>=5){x.checked=false;toast(t('e_fav'));return}order.push(x.value)}else{const i=order.indexOf(x.value);if(i>-1)order.splice(i,1)}sync()}
-  else if(x.name==='av')$('#aprev').innerHTML=`<img class="avatar" src="${avatarSrc(x.value)}" alt="">`;else if(x.name==='bn')$('#bprev').setAttribute('style',bannerCss('grad:'+x.value))};
+  else if(x.name==='bn')$('#bprev').setAttribute('style',bannerCss('grad:'+x.value));
+  else if(['rank','show_rank_badge','show_team_badge'].includes(x.name))renderBuilder()};
  lu.onclick=e=>{const b=e.target.closest('.pe-slot.on');if(!b)return;const x=box(b.dataset.id);if(x)x.checked=false;const i=order.indexOf(b.dataset.id);if(i>-1)order.splice(i,1);sync()};
  $('#fq').oninput=e=>{const q=e.target.value.trim().toLowerCase();f2.querySelectorAll('.pe-c').forEach(l=>l.hidden=!!q&&!l.dataset.q.includes(q))};
  $('#fq').onkeydown=e=>{if(e.key==='Enter')e.preventDefault()};
  $('#lo').onclick=async()=>{await sb.auth.signOut();location.hash='#/'};
- f2.onsubmit=async e=>{e.preventDefault();const m=$('#msg'),b=f2.querySelector('.pe-save .btn');m.textContent='';const name=f2.username.value.trim(),av=f2.querySelector('[name=av]:checked'),bn=f2.querySelector('[name=bn]:checked'),sel=[...order];
+ f2.onsubmit=async e=>{e.preventDefault();const m=$('#msg'),b=f2.querySelector('.pe-save .btn');m.textContent='';const name=f2.username.value.trim(),bn=f2.querySelector('[name=bn]:checked'),sel=[...order];
   if(!/^[A-Za-z0-9_]{3,20}$/.test(name)){m.textContent=t('e_username');return}if(sel.length<1||sel.length>5){m.textContent=t('e_fav');return}
-  if(p?.banned){m.textContent=t('e_banned');return}
-  b.disabled=true;try{const u={id:st.user.id,username:name};if(av)u.avatar_url=avatarSrc(av.value);if(bn)u.banner_url='grad:'+bn.value;
-   const r=await sb.from('profiles').upsert(u,{onConflict:'id'});if(r.error){if(r.error.code==='23505'){m.textContent=t('e_taken');return}throw r.error}
+  if(p?.banned||(p?.suspended_until&&new Date(p.suspended_until)>new Date())){m.textContent=t('e_banned');return}
+  b.disabled=true;const pg=$('#av-prog');try{
+   if(pendingAvFile){if(pg)pg.hidden=false;const ext=extOf(pendingAvFile);avatarUrl=await uploadImg('avatars',`${st.user.id}/avatar.${ext}`,pendingAvFile);pendingAvFile=null}
+   else if(removeAv&&p?.avatar_url){const m=p.avatar_url.match(/\/avatars\/(.+?)(\?|$)/);if(m)removeImg('avatars',decodeURIComponent(m[1])).catch(()=>{})}
+   const u={id:st.user.id,username:name,bio:$('#p-bio').value.trim()||null,rank:$('#p-rank').value||null,show_rank_badge:$('#p-srb').checked,show_team_badge:$('#p-stb').checked,layout:lay};
+   if(removeAv)u.avatar_url=null;else if(avatarUrl)u.avatar_url=avatarUrl;
+   if(bn)u.banner_url='grad:'+bn.value;
+   let r=await sb.from('profiles').upsert(u,{onConflict:'id'});
+   if(r.error&&/column|schema cache/i.test(r.error.message)){
+    const fb={id:st.user.id,username:name};if(removeAv)fb.avatar_url=null;else if(avatarUrl)fb.avatar_url=avatarUrl;if(bn)fb.banner_url='grad:'+bn.value;
+    r=await sb.from('profiles').upsert(fb,{onConflict:'id'});
+   }
+   if(r.error){if(r.error.code==='23505'){m.textContent=t('e_taken');return}throw r.error}
    const rm=[...cur].filter(x=>!sel.includes(x)),addc=sel.filter(x=>!cur.has(x)),keep=sel.filter(x=>cur.has(x));
    if(rm.length){const d=await sb.from('favorite_characters').delete().eq('user_id',st.user.id).in('character_id',rm);if(d.error)throw d.error}
    if(addc.length){const i=await sb.from('favorite_characters').insert(addc.map(c=>({user_id:st.user.id,character_id:c,position:sel.indexOf(c)})));if(i.error)throw i.error}
    await Promise.all(keep.map(c=>sb.from('favorite_characters').update({position:sel.indexOf(c)}).eq('user_id',st.user.id).eq('character_id',c)));
-   toast(t('saved'));location.hash='#/u/'+name}catch(x){console.error('profile save',x);m.textContent=t('e_generic')+(x&&(x.message||x.code)?'\n'+(x.message||x.code):'')}finally{b.disabled=false}}}
+   await loadMe();toast(t('saved'));location.hash='#/u/'+name}catch(x){console.error('profile save',x);m.textContent=t('e_generic')+(x&&(x.message||x.code)?'\n'+(x.message||x.code):'')}finally{b.disabled=false;if(pg)pg.hidden=true}}}
 // ---- Роутер ----
 function modal(h,label){const m=$('#modal');m.setAttribute('aria-label',label);m.innerHTML=`<div class="mb"><button type="button" class="x" aria-label="${t('close')}" autofocus>${icon('close')}</button>${h}</div>`;m.showModal()}
 function chrome(r){const dark=document.documentElement.dataset.theme!=='light';$('#theme').innerHTML=icon(dark?'sun':'moon');$('#theme').setAttribute('aria-label',dark?'Light theme':'Dark theme');
@@ -193,7 +257,7 @@ function chrome(r){const dark=document.documentElement.dataset.theme!=='light';$
  const a=$('#nav .on'),n=$('#nav');if(a&&n.scrollWidth>n.clientWidth)n.scrollLeft=a.offsetLeft-n.clientWidth/2+a.offsetWidth/2;
  document.querySelectorAll('[data-l]').forEach(b=>{const s=b.dataset.l===I.lang;b.classList.toggle('on',s);b.setAttribute('aria-pressed',s)});
  $('#menu').setAttribute('aria-label',t('menu'));$('#acc').href=st.user?'#/account':'#/login';$('#acc').innerHTML=st.user?avatarEl(st.me):icon('user');$('#acc').setAttribute('aria-label',t(st.user?'account':'login'));
- const f=$('#footer');f.innerHTML=`<div class="footer-inner"><span>${icon('ball')} KNB · STREET RIVALS EU</span><nav><a href="#/team">${t('team')}</a><a href="#/about">${t('about')}</a></nav></div>`;f.hidden=false}
+ const f=$('#footer');f.innerHTML=`<div class="footer-inner"><span><span class="ftr-logo" data-zlogo="mark"></span>ZAVET · STREET RIVALS EU</span><nav><a href="#/teams">${t('teams')}</a><a href="#/questions">${t('questions')}</a><a href="#/about">${t('about')}</a></nav></div>`;f.hidden=false;window.ZLogo?.mountAll(f)}
 function renderRoute(){const h=location.hash.slice(2).split('/'),r0=h[0]||'home';tok++;document.querySelector('.site-header')?.classList.remove('open');$('#menu')?.setAttribute('aria-expanded','false');document.documentElement.lang=I.lang;const m=$('#modal');if(m.open)m.close();
  const nav=['home','characters','compare','news','codes','tier','guides','builds','teams','questions'].includes(r0)?r0:r0==='char'?'characters':r0==='team'?'teams':'';chrome(nav);window.scrollTo(0,0);$('#app').setAttribute('aria-busy','false');
  if(!D){$('#app').innerHTML=empty('about',t('loadError'))+`<p style="text-align:center"><button type="button" class="btn" onclick="location.reload()">${t('retry')}</button></p>`;return}
@@ -214,7 +278,7 @@ document.addEventListener('click',e=>{const m=$('#modal');if(e.target.closest('.
 function render(){try{renderRoute()}catch(e){console.error('render failed',e);const A=$('#app');A.setAttribute('aria-busy','false');
  A.innerHTML=empty('about',t('loadError'))+`<p style="text-align:center"><button type="button" class="btn" onclick="location.reload()">${t('retry')}</button></p>`}}
 addEventListener('hashchange',render);
-async function loadMe(){if(!st.user){st.me=null;return}try{const{data}=await withTimeout(sb.from('profiles').select('id,username,avatar_url,banned').eq('id',st.user.id).maybeSingle());st.me=data}catch(e){console.warn('profile load failed',e);st.me=null}}
+async function loadMe(){if(!st.user){st.me=null;window.ZNotif?.updateBadge();return}try{const{data}=await withTimeout(sb.from('profiles').select('id,username,avatar_url,banned').eq('id',st.user.id).maybeSingle());st.me=data;window.ZNotif?.refresh()}catch(e){console.warn('profile load failed',e);st.me=null}}
 async function boot(){
  // 1) Мгновенный показ сайта из локального data/content.json: без ожидания Supabase и интернета
  try{D=await loadStatic()}catch(e){console.error('static content failed',e)}
@@ -228,3 +292,5 @@ async function boot(){
  if(location.search.includes('code='))setTimeout(()=>history.replaceState(null,'',location.pathname+location.hash),1500);
  const f=document.activeElement;if(!(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName))&&!$('#modal').open)render()}
 boot();
+
+

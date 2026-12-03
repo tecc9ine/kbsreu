@@ -9,7 +9,7 @@ const onScroll=()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{tick=fal
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);onScroll();
 /* появление блоков каскадом */
 const io='IntersectionObserver'in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -6% 0px',threshold:.05}):null;
-const SEL='.quick,.team-t,.section-top,.scale-note,.radar-box,.chips,.bar,.page-title,.grid>*,.news-grid>*,.codes>*,.stats>*,.two>*,.cmp-head>*,.cmp-row,.tier-item,#gv>.box,#cv>.box,.char-head,.article,.authbox,.pwrap,.empty';
+const SEL='.quick,.team-t,.section-top,.scale-note,.radar-box,.chips,.bar,.page-title,.grid>*,.news-grid>*,.codes>*,.stats>*,.two>*,.cmp-head>*,.cmp-row,.tier-item,#gv>.box,#cv>.box,.char-head,.article,.authbox,.pwrap,.empty,.about-hero,.feat-card,.about-links';
 let busy=false;
 /* счётчики: только для реальных чисел из data-count */
 function count(){document.querySelectorAll('[data-count]:not([data-c])').forEach(el=>{el.dataset.c=1;const n=+el.dataset.count;if(RM||!n)return;const t0=performance.now(),d=900;const f=now=>{const p=Math.min(1,(now-t0)/d);el.textContent=Math.round(n*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)};el.textContent='0';requestAnimationFrame(f)})}
@@ -25,11 +25,11 @@ if(FINE&&!RM){let cur=null,ev=null,raf=0;
  const reset=c=>{if(c){c.style.removeProperty('--rx');c.style.removeProperty('--ry')}};
  const frame=()=>{raf=0;if(!ev)return;const e=ev;
   root.style.setProperty('--px',(e.clientX/innerWidth-.5).toFixed(3));root.style.setProperty('--py',(e.clientY/innerHeight-.5).toFixed(3));
-  const c=e.target.closest&&e.target.closest('a.card,.quick,.code,.card.ad,.pe-c');
+  const c=e.target.closest&&e.target.closest('a.card,.quick,.feat-card,.code,.card.ad,.pe-c');
   if(c!==cur){reset(cur);cur=c}
   if(c){const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
    c.style.setProperty('--mx',(x*100).toFixed(1)+'%');c.style.setProperty('--my',(y*100).toFixed(1)+'%');
-   if(c.classList.contains('card')&&!c.closest('.pe')){c.style.setProperty('--rx',((.5-y)*7).toFixed(2)+'deg');c.style.setProperty('--ry',((x-.5)*9).toFixed(2)+'deg')}}};
+   if((c.classList.contains('card')||c.classList.contains('glass-3d'))&&!c.closest('.pe')){c.style.setProperty('--rx',((.5-y)*5.5).toFixed(2)+'deg');c.style.setProperty('--ry',((x-.5)*7).toFixed(2)+'deg')}}};
  addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;ev=e;if(!raf)raf=requestAnimationFrame(frame)},{passive:true});
  document.addEventListener('pointerleave',()=>{reset(cur);cur=null});addEventListener('blur',()=>{reset(cur);cur=null});
 }
